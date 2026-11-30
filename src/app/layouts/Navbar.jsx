@@ -192,7 +192,7 @@ const Navbar = () => {
             MAIN NAVBAR
         =============================================================== */}
 
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-20 items-center justify-between gap-3">
           {/* =============================================================
               LOGO
           ============================================================= */}
@@ -645,7 +645,7 @@ const Navbar = () => {
                 setMobileMenu((prev) => !prev);
                 setShowProfileMenu(false);
               }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 lg:hidden"
               aria-label="Toggle menu"
             >
               {mobileMenu ? (
