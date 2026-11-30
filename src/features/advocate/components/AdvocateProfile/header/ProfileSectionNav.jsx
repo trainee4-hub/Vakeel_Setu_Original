@@ -19,13 +19,14 @@ export default function ProfileSectionNav({ activeSection, hasSimilarAdvocates }
     <div
       className="
         sticky top-0 z-30
-        flex items-center gap-1
-        overflow-x-auto
-        rounded-b-lg
+        flex items-center gap-1 sm:gap-2
+        overflow-x-auto scroll-smooth overscroll-x-contain touch-pan-x
+        rounded-b-2xl
         border-t border-slate-200
-        bg-white/90 backdrop-blur-md
-        px-2
-        shadow-sm
+        bg-white/95 backdrop-blur-md
+        px-3 sm:px-6
+        py-0.5 sm:py-0
+        shadow-xs
         no-scrollbar
       "
     >
@@ -37,10 +38,10 @@ export default function ProfileSectionNav({ activeSection, hasSimilarAdvocates }
             key={link.id}
             href={`#${link.id}`}
             className={`
-              relative shrink-0 px-4 py-3 text-sm font-semibold
+              relative shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-semibold
               transition-all duration-300 ease-out
               hover:text-amber-600
-              after:absolute after:left-3 after:right-3 after:bottom-1.5
+              after:absolute after:left-2.5 after:right-2.5 after:bottom-1.5
               after:h-[2px] after:rounded-full
               after:bg-amber-500
               after:origin-center
@@ -48,7 +49,7 @@ export default function ProfileSectionNav({ activeSection, hasSimilarAdvocates }
               after:duration-300
               ${
                 isActive
-                  ? "text-amber-700 after:scale-x-100"
+                  ? "text-amber-700 after:scale-x-100 font-bold"
                   : "text-slate-500 after:scale-x-0 hover:after:scale-x-100"
               }
             `}

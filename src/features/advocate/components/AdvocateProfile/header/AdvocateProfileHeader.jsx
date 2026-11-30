@@ -67,24 +67,38 @@ export default function AdvocateProfileHeader({
   const saveDisabled = viewerIsAdvocate || canSave === false || savedLawyerLoading || savingLawyer;
 
   return (
-    <div className="p-6 sm:p-8">
+    <div className="relative p-6 sm:p-8">
+      {/* ================= FIX 1: MOBILE & TABLET CORNER BUTTONS ================= */}
+      {/* Mobile / Tablet: Heart (Like) button in top-LEFT corner of the card */}
+      <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-20 lg:hidden">
+        <LikeButton
+          iconOnly
+          isLiked={isLiked}
+          likeCount={likeCount}
+          loading={isLikeLoading}
+          disabled={likeDisabled}
+          title={viewerIsAdvocate ? "Only user accounts can like advocates" : undefined}
+          onClick={likeDisabled ? undefined : onLikeClick}
+        />
+      </div>
+
+      {/* Mobile / Tablet: Save (Bookmark) button in top-RIGHT corner of the card */}
+      <div className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 lg:hidden">
+        <SaveLawyerButton
+          iconOnly
+          isSaved={isSaved}
+          loading={savedLawyerLoading}
+          saving={savingLawyer}
+          disabled={saveDisabled}
+          title={viewerIsAdvocate ? "Only user accounts can save advocates" : undefined}
+          onClick={saveDisabled ? undefined : onSaveClick}
+        />
+      </div>
+
       <div className="flex flex-col lg:flex-row items-center lg:items-center gap-6">
 
-        {/* ================= PHOTO & MOBILE/TABLET LIKE / SAVE ================= */}
-        <div className="relative shrink-0 self-center w-full lg:w-auto flex items-center justify-center lg:block">
-          {/* Mobile & Tablet Left: Like button (icon only, no border/padding) */}
-          <div className="lg:hidden pr-2 sm:pr-3 shrink-0">
-            <LikeButton
-              iconOnly
-              isLiked={isLiked}
-              likeCount={likeCount}
-              loading={isLikeLoading}
-              disabled={likeDisabled}
-              title={viewerIsAdvocate ? "Only user accounts can like advocates" : undefined}
-              onClick={likeDisabled ? undefined : onLikeClick}
-            />
-          </div>
-
+        {/* ================= PHOTO ================= */}
+        <div className="relative shrink-0 self-center">
           {/* Profile Image Wrapper */}
           <div className="relative shrink-0">
             <div
@@ -205,23 +219,155 @@ export default function AdvocateProfileHeader({
               )}
             </div>
           </div>
+        </div>
 
-          {/* Mobile & Tablet Right: Save button (icon only, no border/padding) */}
-          <div className="lg:hidden pl-2 sm:pl-3 shrink-0">
-            <SaveLawyerButton
-              iconOnly
-              isSaved={isSaved}
-              loading={savedLawyerLoading}
-              saving={savingLawyer}
-              disabled={saveDisabled}
-              title={viewerIsAdvocate ? "Only user accounts can save advocates" : undefined}
-              onClick={saveDisabled ? undefined : onSaveClick}
+      {/* ================= FIX 4: MOBILE / TABLET REORGANIZED PROFILE INFO (< lg) ================= */}
+      <div className="lg:hidden flex flex-col items-center text-center w-full min-w-0">
+        {/* Name, Verified & Status */}
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            {advocateName}
+          </h1>
+          <span
+            title="Verified Advocate"
+            aria-label="Verified Advocate"
+            className="inline-flex items-center text-[#1D9BF0] shrink-0"
+          >
+            <MdVerified className="text-[20px] sm:text-[22px]" />
+          </span>
+
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              isOnline
+                ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border border-slate-200 bg-slate-100 text-slate-600"
+            }`}
+          >
+            <span
+              className={`size-2 rounded-full ${
+                isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+              }`}
             />
+            {isOnline ? "Online" : "Offline"}
+          </span>
+        </div>
+
+        {/* Rating & Reviews */}
+        <div className="flex items-center justify-center gap-1.5 mt-2">
+          <StarRating rating={filledStars} sizeClass="text-base" />
+          <span className="text-sm font-bold text-slate-800">
+            {hasReviews ? avgRating.toFixed(1) : "—"}
+          </span>
+          <span className="text-xs text-slate-400">
+            {hasReviews ? `(${reviewsCount} reviews)` : "No Reviews"}
+          </span>
+        </div>
+
+        {/* Clean Practice Area & Court Chips */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-3 w-full max-w-full">
+          {/* Best Practiced Area Chip */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-50/90 to-orange-500/10 border border-amber-300 text-amber-950 text-xs font-semibold shadow-xs max-w-full">
+            <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-xs">
+              <FaBalanceScale className="text-[9px]" />
+            </span>
+            <span className="font-bold text-amber-800 shrink-0">Best Practiced Area:</span>
+            <span
+              className="font-extrabold text-slate-900 truncate max-w-[150px] sm:max-w-xs"
+              title={formatPracticeArea(bestPracticeArea || practiceAreas?.[0] || "General Law")}
+            >
+              {formatPracticeArea(bestPracticeArea || practiceAreas?.[0] || "General Law")}
+            </span>
+          </div>
+
+          {/* Best Practiced Court Chip */}
+          {(topCourtPractised || (Array.isArray(courts) && courts[0])) && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-50/90 to-orange-500/10 border border-amber-300 text-amber-950 text-xs font-semibold shadow-xs max-w-full">
+              <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-xs">
+                <FaLandmark className="text-[9px]" />
+              </span>
+              <span className="font-bold text-amber-800 shrink-0">Best Practiced Court:</span>
+              <span
+                className="font-extrabold text-slate-900 truncate max-w-[150px] sm:max-w-xs"
+                title={formatPracticeArea(topCourtPractised || (Array.isArray(courts) && courts[0]) || "")}
+              >
+                {formatPracticeArea(topCourtPractised || (Array.isArray(courts) && courts[0]) || "")}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Stats Row in a clean, scannable box */}
+        <div className="mt-4 w-full max-w-md rounded-2xl bg-slate-50/80 border border-slate-200/80 p-2.5 sm:p-3">
+          <div className={`grid ${successRate != null ? "grid-cols-3" : "grid-cols-2"} divide-x divide-slate-200 text-center`}>
+            <div className="flex flex-col items-center px-2">
+              <div className="flex items-center gap-1 text-amber-600 text-xs font-semibold">
+                <FaMedal className="text-amber-500 text-sm" />
+                <span>Experience</span>
+              </div>
+              <span className="text-sm font-bold text-slate-900 mt-0.5">
+                {yearsOfExperience}+ Years
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center px-2">
+              <div className="flex items-center gap-1 text-emerald-600 text-xs font-semibold">
+                <FaAward className="text-emerald-500 text-sm" />
+                <span>Cases Handled</span>
+              </div>
+              <span className="text-sm font-bold text-slate-900 mt-0.5">
+                {casesSolved} Cases
+              </span>
+            </div>
+
+            {successRate != null && (
+              <div className="flex flex-col items-center px-2">
+                <div className="flex items-center gap-1 text-emerald-600 text-xs font-semibold">
+                  <FaChartLine className="text-emerald-500 text-sm" />
+                  <span>Success Rate</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900 mt-0.5">
+                  {successRate}%
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
-      {/* ================= PROFILE INFO ================= */}
-      <div className="flex-1 min-w-0">
+        {/* Location, Languages & Next Available Slot */}
+        <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-3.5 text-xs sm:text-sm text-slate-600">
+          <span className="inline-flex items-center gap-1.5">
+            <FaMapMarkerAlt className="text-amber-500 text-xs shrink-0" />
+            <span>{locationStr}</span>
+          </span>
+
+          <span className="text-slate-300">•</span>
+
+          <span className="inline-flex items-center gap-1.5">
+            <FaLanguage className="text-amber-500 text-sm shrink-0" />
+            <span>{languages}</span>
+          </span>
+
+          {nextAvailableSlot && (
+            <>
+              <span className="text-slate-300">•</span>
+              <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
+                <FaClock className="text-amber-500 text-xs shrink-0" />
+                <span>Next: {nextAvailableSlot}</span>
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Error Display */}
+        {(likeError || savedLawyerError) && !viewerIsAdvocate && (
+          <p className="mt-2 text-center text-xs text-rose-500">
+            {likeError || savedLawyerError}
+          </p>
+        )}
+      </div>
+
+      {/* ================= DESKTOP PROFILE INFO (lg:block - 100% UNCHANGED) ================= */}
+      <div className="hidden lg:block flex-1 min-w-0">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
             <div className="text-center lg:text-left">
               <div className="flex items-center justify-center lg:justify-start gap-2 flex-wrap">
@@ -311,13 +457,6 @@ export default function AdvocateProfileHeader({
               />
             </div>
           </div>
-
-          {/* Mobile / Tablet Actions Error display */}
-          {(likeError || savedLawyerError) && !viewerIsAdvocate && (
-            <p className="lg:hidden mt-2 text-center text-xs text-rose-500">
-              {likeError || savedLawyerError}
-            </p>
-          )}
 
           {/* ================= FACT ROW ================= */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1.5 mt-4 text-sm text-slate-600">

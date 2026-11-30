@@ -200,15 +200,15 @@ const Navbar = () => {
           <Link
             to="/"
             onClick={handleMobileNavigation}
-            className="notranslate group flex shrink-0 items-center gap-3"
+            className="notranslate group flex shrink-0 items-center gap-2.5 sm:gap-3"
             translate="no"
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-500">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-500">
               <FaScaleBalanced className="text-2xl" />
             </div>
 
             <span
-              className="notranslate text-lg font-bold text-slate-900 sm:text-xl"
+              className="notranslate whitespace-nowrap text-lg font-bold text-slate-900 sm:text-xl"
               translate="no"
             >
               Vakeel<span className="text-amber-600">Setu</span>
@@ -430,7 +430,9 @@ const Navbar = () => {
           ============================================================= */}
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageTranslator />
+            <div className="hidden lg:block">
+              <LanguageTranslator />
+            </div>
 
             {/* ===========================================================
                 AUTH LOADING
@@ -606,7 +608,7 @@ const Navbar = () => {
                   GUEST (Login & Sign Up with active states & animations)
               ========================================================= */
 
-              <div className="flex items-center gap-2">
+              <div className="hidden items-center gap-2 lg:flex">
                 <Link
                   to={buildAuthRedirectUrl("/login", location.pathname + location.search)}
                   className={`notranslate rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 transform active:scale-95 cursor-pointer ${

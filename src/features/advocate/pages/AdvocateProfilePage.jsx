@@ -9,8 +9,8 @@ function AdvocateProfilePage() {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-600 antialiased">
-      <main className="pb-20 min-h-screen">
+    <div className="bg-slate-50 font-sans text-slate-600 antialiased">
+      <main className="pb-4 lg:pb-0">
         <AdvocateProfile
           advocateId={id}
           onBack={() => navigate("/find-lawyer")}
