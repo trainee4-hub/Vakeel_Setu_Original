@@ -503,27 +503,10 @@ export async function uploadAdvocateOfficePhoto(fileOrBlob) {
 
 
 export const getAdvocateVerificationStatus = async () => {
-  const response = await fetch(
-    `${API_BASE_URL}/advocate/profile/verification-status`,
-    {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-      },
-    },
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data?.message ||
-        "Unable to fetch profile verification status.",
-    );
-  }
-
-  return data;
+  return apiRequest("/advocate/profile/verification-status", {
+    method: "GET",
+    cache: false,
+  });
 };
 
 

@@ -55,31 +55,54 @@ export const sanitizeUser = (value) => {
 
 /**
  * Authentication token:
- * - sessionStorage only
- * - survives refresh in the current tab
- * - is removed when the browser/tab session ends
- * - is never copied into localStorage
+ * - Stored in both sessionStorage and localStorage
+ * - Ensures token persists across multiple tabs and surviving refreshes
+ * - Provides fallback Bearer token for environments blocking third-party cookies (iOS/Safari)
  */
 export const getAuthToken = () => {
   if (!hasWindow()) return null;
 
-  return window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+  return (
+    window.sessionStorage.getItem(AUTH_TOKEN_KEY) ||
+    window.localStorage.getItem(AUTH_TOKEN_KEY) ||
+    null
+  );
 };
 
 export const setAuthToken = (token) => {
   if (!hasWindow()) return;
 
   if (!token) {
-    window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    try {
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch {}
+    try {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch {}
     return;
   }
 
-  window.sessionStorage.setItem(AUTH_TOKEN_KEY, String(token));
+  const strToken = String(token);
+  try {
+    window.sessionStorage.setItem(AUTH_TOKEN_KEY, strToken);
+  } catch (e) {
+    console.warn("Failed to set token in sessionStorage:", e);
+  }
+  try {
+    window.localStorage.setItem(AUTH_TOKEN_KEY, strToken);
+  } catch (e) {
+    console.warn("Failed to set token in localStorage:", e);
+  }
 };
 
 export const clearAuthToken = () => {
   if (!hasWindow()) return;
-  window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  try {
+    window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {}
+  try {
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {}
 };
 
 /**
