@@ -41,13 +41,15 @@ const SearchHeader = ({
         </p>
       </section>
 
-      <section className="mb-8">
-        <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm sm:flex-row">
-          <div className="group relative flex-1">
-            <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
-              <FiSearch className="text-[20px] text-slate-400 transition-colors group-focus-within:text-amber-500" />
-            </div>
+      <section className="mb-6 sm:mb-8">
+        <div className="group relative flex items-stretch h-12 sm:h-14 rounded-2xl border border-slate-200 bg-white shadow-sm focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/10 transition-all overflow-hidden">
+          {/* Search Icon */}
+          <div className="pointer-events-none flex items-center pl-3.5 sm:pl-5 text-slate-400 transition-colors group-focus-within:text-amber-500 shrink-0">
+            <FiSearch className="text-[18px] sm:text-[20px]" />
+          </div>
 
+          {/* Input field */}
+          <div className="relative flex-1 min-w-0 flex items-center">
             <input
               ref={inputRef}
               type="text"
@@ -58,8 +60,8 @@ const SearchHeader = ({
                   handleSearch();
                 }
               }}
-              placeholder="Search by name, specialty, city or keyword..."
-              className="w-full h-12 pl-12 pr-11 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10"
+              placeholder="Search by name, specialty, city..."
+              className="w-full h-full bg-transparent px-2.5 sm:px-3 text-xs sm:text-sm md:text-base font-medium text-slate-900 placeholder:text-slate-400 outline-none border-none"
             />
 
             {Boolean(tempFilters.searchQuery) && (
@@ -67,20 +69,21 @@ const SearchHeader = ({
                 type="button"
                 onClick={handleClear}
                 aria-label="Clear search"
-                className="absolute inset-y-0 right-3.5 my-auto flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                className="absolute right-2 my-auto flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
               >
-                <FiX className="text-[17px]" />
+                <FiX className="text-[15px] sm:text-[17px]" />
               </button>
             )}
           </div>
 
+          {/* Search Button docked inside with 0 margin/padding to outer edges */}
           <button
             type="button"
             onClick={handleSearch}
-            className="h-12 px-7 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="shrink-0 h-full px-4 sm:px-8 bg-slate-950 hover:bg-slate-900 active:bg-black text-white font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer border-0 rounded-none select-none"
           >
-            <FiSearch className="text-[20px]" />
-            Search
+            <FiSearch className="text-[16px] sm:text-[18px]" />
+            <span>Search</span>
           </button>
         </div>
       </section>

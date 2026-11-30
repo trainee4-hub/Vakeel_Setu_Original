@@ -392,8 +392,8 @@ export default function Bookings() {
           </Link>
         </div>
 
-        {/* Tabs */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+        {/* Tabs - Single-Line Smooth Horizontal Scroll on Mobile */}
+        <div className="mb-6 flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto scrollbar-none flex-nowrap scroll-smooth">
           {visibleTabs.map((tab) => {
             const count = counts[tab.key] ?? 0;
             const isActive = activeTab === tab.key;
@@ -402,7 +402,7 @@ export default function Bookings() {
                 key={tab.key}
                 type="button"
                 onClick={() => handleTabChange(tab.key)}
-                className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+                className={`shrink-0 whitespace-nowrap relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
                   isActive
                     ? "bg-slate-950 text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
@@ -423,9 +423,9 @@ export default function Bookings() {
           })}
         </div>
 
-        {/* Type Filter Pills */}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+        {/* Type Filter Pills - Horizontal Scroll on Mobile */}
+        <div className="mb-6 flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap pb-1">
+          <span className="mr-1 shrink-0 text-xs font-bold uppercase tracking-wider text-slate-400">
             Type:
           </span>
           {[
@@ -439,7 +439,7 @@ export default function Bookings() {
                 key={t.key}
                 type="button"
                 onClick={() => handleTypeChange(t.key)}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
+                className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isSelected
                     ? "bg-slate-900 text-white shadow-sm"
                     : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -1317,45 +1317,60 @@ function PrintableReceiptModal({ booking, user: userProp, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-2 sm:p-4 backdrop-blur-sm">
       <div className="relative flex flex-col w-full max-w-3xl max-h-[92vh] rounded-3xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
-        {/* Modal Top Bar */}
-        <div className="flex items-center justify-between border-b border-slate-200/80 px-5 sm:px-6 py-4 bg-slate-50/80">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 font-bold border border-amber-500/20">
-              <FiFileText className="text-lg" />
+        {/* Modal Top Bar - Clean & Responsive on all mobile screens */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/80 px-4 sm:px-6 py-3.5 bg-slate-50/80">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 font-bold border border-amber-500/20">
+                <FiFileText className="text-lg" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                  Official Tax Invoice / Receipt
+                </h3>
+                <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">
+                  Invoice Ref: {receiptData?.receiptNo || `RC-${booking.bookingId || booking.id}`}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Official Tax Invoice / Receipt
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Invoice Ref: {receiptData?.receiptNo || `RC-${booking.bookingId || booking.id}`}
-              </p>
-            </div>
+
+            {/* Mobile-only Close button */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex sm:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-600 hover:bg-slate-200 cursor-pointer"
+              aria-label="Close invoice"
+            >
+              <FiX size={16} />
+            </button>
           </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 cursor-pointer"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 cursor-pointer"
               title="Print or Save as PDF"
             >
               <FiPrinter className="text-sm" />
-              <span className="hidden sm:inline">Print / Save PDF</span>
-              <span className="sm:hidden">Print</span>
+              <span>Print / PDF</span>
             </button>
             <button
               type="button"
               onClick={handleDownload}
-              className="hidden sm:flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 cursor-pointer"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 cursor-pointer"
               title="Download HTML receipt"
             >
               <FiDownload className="text-sm" />
               <span>Download</span>
             </button>
+
+            {/* Desktop Close button */}
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-200/70 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
+              className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
+              aria-label="Close invoice"
             >
               <FiX className="text-lg" />
             </button>

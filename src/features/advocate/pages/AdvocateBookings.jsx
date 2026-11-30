@@ -12,6 +12,7 @@ import { getSmallImageUrl } from "@shared/utils/imageUtils";
 const MotionSection = motion.section;
 import {
   AlertCircle,
+  ArrowLeft,
   BriefcaseBusiness,
   CalendarCheck2,
   CalendarDays,
@@ -498,6 +499,7 @@ export default function AdvocateBookings() {
   const [tab, setTab] = useState("ALL");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(initialId);
+  const [showMobileDetail, setShowMobileDetail] = useState(Boolean(initialId));
 
   const [appointments, setAppointments] = useState([]);
   const [counts, setCounts] = useState({
@@ -567,8 +569,19 @@ export default function AdvocateBookings() {
       location.state?.selectedId;
     if (paramId) {
       setSelectedId(paramId);
+      setShowMobileDetail(true);
     }
   }, [searchParams, location.state]);
+
+  const handleSelectBooking = (id) => {
+    setSelectedId(id);
+    setShowMobileDetail(true);
+    if (window.innerWidth < 1280) {
+      setTimeout(() => {
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }, 50);
+    }
+  };
 
   /* =========================================================================
      MARK AS COMPLETED ACTION
@@ -835,7 +848,10 @@ export default function AdvocateBookings() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setTab(item.id)}
+                    onClick={() => {
+                      setTab(item.id);
+                      setShowMobileDetail(false);
+                    }}
                     className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-xs font-bold transition ${
                       active
                         ? "bg-slate-950 text-white shadow-sm"
@@ -876,17 +892,21 @@ export default function AdvocateBookings() {
         {/* ===============================================================
             BOOKINGS WORKSPACE
         =============================================================== */}
-        <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-12 xl:gap-6">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:gap-6">
           {/* =============================================================
               BOOKINGS LIST (LEFT)
           ============================================================= */}
-          <section className="flex h-full min-h-[620px] flex-col overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] xl:col-span-5">
-            <div className="shrink-0 flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-5">
+          <section
+            className={`${
+              showMobileDetail ? "hidden xl:flex" : "flex"
+            } h-[580px] sm:h-[620px] xl:h-[640px] max-h-[78vh] flex-col overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] xl:col-span-5 xl:sticky xl:top-6`}
+          >
+            <div className="shrink-0 flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3.5 sm:px-5">
               <div>
                 <h2 className="text-[16px] font-extrabold text-slate-950">
                   {tabs.find((t) => t.id === tab)?.label || "All"} Consultation
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-500">
                   {filteredBookings.length}{" "}
                   {filteredBookings.length === 1 ? "booking" : "bookings"}
                 </p>
@@ -908,8 +928,8 @@ export default function AdvocateBookings() {
               </button>
             </div>
 
-            {/* SCROLLABLE LIST */}
-            <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            {/* SCROLLABLE LIST WITH RIGHT-SIDE SCROLLBAR */}
+            <div className="min-h-0 flex-1 overflow-y-auto p-2.5 sm:p-3.5 pb-8 scrollbar-thin pr-2 space-y-2.5">
               {filteredBookings.length ? (
                 filteredBookings.map((booking, index) => {
                   const id = getBookingId(booking);
@@ -926,11 +946,11 @@ export default function AdvocateBookings() {
                       key={id || `booking-${index}`}
                       role="button"
                       tabIndex={0}
-                      onClick={() => setSelectedId(id)}
+                      onClick={() => handleSelectBooking(id)}
                       onKeyDown={(e) => {
                         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                           e.preventDefault();
-                          setSelectedId(id);
+                          handleSelectBooking(id);
                         }
                       }}
                       className={`group mb-2 flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all last:mb-0 cursor-pointer ${
@@ -962,7 +982,7 @@ export default function AdvocateBookings() {
 
                         {/* Date, Time & Mode Badge */}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-700">
                             <span className="inline-flex items-center gap-1">
                               <CalendarDays size={12} className="text-amber-500 shrink-0" />
                               <span>{formatISTDate(booking.scheduledAt || booking.startAt)}</span>
@@ -974,39 +994,50 @@ export default function AdvocateBookings() {
                               <Clock3 size={11} className="text-blue-500 shrink-0" />
                               <span>{formatISTStartTime(booking.scheduledAt || booking.startAt)}</span>
                             </span>
+                          </div>
+
                           <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] tracking-tight ${mode.badgeClass}`}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-tight ${mode.badgeClass}`}
                           >
                             <mode.Icon size={11} className={mode.iconColor} />
                             <span>{mode.label}</span>
                           </span>
-                          </div>
-
                         </div>
 
-                        {/* Tappable client phone and action bar */}
-                        <div className="mt-2.5 pt-2 border-t border-slate-100/80 flex items-center justify-between gap-2">
-                          <div>
-                            {client?.phone ? (
-                              <div className="flex items-center gap-2">
-                                <CallPhoneButton phone={client.phone} clientName={clientName} size="md" />
-                                <a
-                                  href={`tel:${client.phone}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                  aria-label={`Call ${clientName} at ${client.phone}`}
-                                  title={`Call ${client.phone}`}
-                                  className="font-mono text-xs font-bold text-slate-800 hover:text-amber-600 hover:underline transition-colors"
-                                >
-                                  {client.phone}
-                                </a>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 font-medium">—</span>
-                            )}
+                        {/* Tappable client phone, consultation fee, and action row */}
+                        <div className="mt-2.5 pt-2 border-t border-slate-100/80 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              {client?.phone ? (
+                                <div className="flex items-center gap-1.5 sm:gap-2">
+                                  <CallPhoneButton phone={client.phone} clientName={clientName} size="sm" />
+                                  <a
+                                    href={`tel:${client.phone}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    aria-label={`Call ${clientName} at ${client.phone}`}
+                                    title={`Call ${client.phone}`}
+                                    className="font-mono text-xs font-bold text-slate-800 hover:text-amber-600 hover:underline transition-colors truncate"
+                                  >
+                                    {client.phone}
+                                  </a>
+                                </div>
+                              ) : (
+                                <span className="text-xs text-slate-400 font-medium">—</span>
+                              )}
+                            </div>
+
+                            <div className="text-right shrink-0 rounded-lg border border-slate-100 bg-slate-50/80 px-2 py-0.5">
+                              <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider block leading-none mb-0.5">
+                                Fee
+                              </span>
+                              <span className="font-extrabold text-slate-900 text-xs">
+                                ₹{Number(booking.fee || 0).toLocaleString("en-IN")}
+                              </span>
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            {markable && (
+                          {markable && (
+                            <div className="pt-0.5">
                               <span
                                 role="button"
                                 tabIndex={0}
@@ -1022,22 +1053,13 @@ export default function AdvocateBookings() {
                                     setConfirmBooking(booking);
                                   }
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 cursor-pointer"
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 py-1.5 px-3 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-[0.99] cursor-pointer"
                               >
-                                <CheckCircle2 size={11} />
+                                <CheckCircle2 size={13} className="text-emerald-600" />
                                 Mark as Completed
                               </span>
-                            )}
-
-                            <div className="text-right">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider block leading-none mb-0.5">
-                                Consultation Fee
-                              </span>
-                              <span className="font-extrabold text-slate-900 text-xs">
-                                ₹{Number(booking.fee || 0).toLocaleString("en-IN")}
-                              </span>
                             </div>
-                          </div>
+                          )}
                         </div>
                       </div>
 
@@ -1070,12 +1092,42 @@ export default function AdvocateBookings() {
                 </div>
               )}
             </div>
+
+            {/* ANCHOR FOOTER STRIP */}
+            <div className="shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-xs rounded-b-[26px]">
+              <span className="font-medium text-[11px] text-slate-500">
+                Total {filteredBookings.length} {filteredBookings.length === 1 ? "booking" : "bookings"}
+              </span>
+              
+            </div>
           </section>
 
           {/* =============================================================
               BOOKING DETAILS (RIGHT PANEL)
           ============================================================= */}
-          <section className="self-start rounded-[26px] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] xl:col-span-7">
+          <section
+            className={`${
+              showMobileDetail ? "block" : "hidden xl:block"
+            } self-start rounded-[26px] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] xl:col-span-7 xl:sticky xl:top-6`}
+          >
+            {/* Mobile / Tablet back navigation button */}
+            {selectedBooking && (
+              <div className="xl:hidden sticky top-0 z-20 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3 backdrop-blur-md rounded-t-[26px]">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileDetail(false)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 active:scale-95"
+                >
+                  <ArrowLeft size={14} className="text-slate-600" />
+                  <span>Back to consultations</span>
+                </button>
+
+                <span className="truncate text-xs font-semibold text-slate-500 max-w-[160px]">
+                  {getClientName(selectedBooking)}
+                </span>
+              </div>
+            )}
+
             {selectedBooking ? (
               <BookingDetails
                 booking={selectedBooking}

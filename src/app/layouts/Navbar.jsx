@@ -24,8 +24,10 @@ import {
   IoMenu,
   IoRefreshOutline,
 } from "react-icons/io5";
+import { FiMessageSquare } from "react-icons/fi";
 
 import { useAuth } from "../../features/auth";
+import { FeedbackModal } from "../../features/feedback";
 import LanguageTranslator from "./LanguageTranslator";
 import { LegalServicesMegaMenu, LEGAL_SERVICES_CATEGORIES } from "../../features/legalServices";
 import { buildAuthRedirectUrl } from "../../utils/redirectUtils";
@@ -39,9 +41,10 @@ const Navbar = () => {
      AUTH
   ========================================================================= */
 
-  const { user, isLoggedIn, authLoading, logout } = useAuth();
+  const { user, isLoggedIn, authLoading, logout, token } = useAuth();
 
   const loggedIn = Boolean(isLoggedIn && user);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
   const normalizedRole = String(
     user?.role || user?.accountType || user?.type || "",
@@ -573,6 +576,18 @@ const Navbar = () => {
                       </>
                     )}
 
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowProfileMenu(false);
+                        setIsFeedbackOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      <FiMessageSquare className="shrink-0 text-lg text-amber-600" />
+                      Share Feedback
+                    </button>
+
                     <div className="my-1 h-px bg-slate-100" />
 
                     <button
@@ -847,6 +862,18 @@ const Navbar = () => {
 
                   <button
                     type="button"
+                    onClick={() => {
+                      handleMobileNavigation();
+                      setIsFeedbackOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-white"
+                  >
+                    <FiMessageSquare className="shrink-0 text-lg text-amber-600" />
+                    Share Feedback
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={handleLogout}
                     className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50"
                   >
@@ -891,6 +918,15 @@ const Navbar = () => {
           </div>
         )}
       </div>
+
+      {/* User / Client Feedback Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        isLoggedIn={loggedIn}
+        user={user}
+        token={token}
+      />
     </header>
   );
 };

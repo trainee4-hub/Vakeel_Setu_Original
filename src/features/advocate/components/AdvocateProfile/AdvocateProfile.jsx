@@ -1,9 +1,11 @@
 import React, {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { CalendarCheck, ArrowRight } from "lucide-react";
 
 import {
   useLocation,
@@ -441,6 +443,23 @@ useEffect(() => {
       [navigate],
     );
 
+  const displayMinFee = useMemo(() => {
+    if (bookingOptions?.modes?.length) {
+      const fees = bookingOptions.modes
+        .flatMap((m) => m.durations || [])
+        .map((d) => Number(d.price || d.fee || 0))
+        .filter((f) => f > 0);
+      if (fees.length) return Math.min(...fees);
+    }
+    const voiceFee = advocate?.eliteMembership?.voiceCall?.fee ?? null;
+    const videoFee = advocate?.eliteMembership?.videoCall?.fee ?? null;
+    const officeFee = advocate?.eliteMembership?.officeVisit?.fee ?? null;
+    const fallbackFees = [voiceFee, videoFee, officeFee]
+      .map(Number)
+      .filter((f) => f > 0);
+    return fallbackFees.length ? Math.min(...fallbackFees) : 0;
+  }, [bookingOptions, advocate]);
+
   /* =========================================================
      LOADING
   ========================================================= */
@@ -779,13 +798,59 @@ useEffect(() => {
     },
   ].filter(Boolean);
 
+  /* Helper to render ReviewsSection without prop duplication */
+  const renderReviewsSection = () => (
+    <ReviewsSection
+      hasReviews={hasReviews}
+      avgRating={avgRating}
+      reviewsCount={reviewsCount}
+      filledStars={filledStars}
+      ratingDistribution={ratingDistribution}
+      reviews={reviewsState.reviews}
+      sortedReviews={reviewsState.sortedReviews}
+      visibleReviews={reviewsState.visibleReviews}
+      reviewsLoading={reviewsState.reviewsLoading}
+      reviewsError={reviewsState.reviewsError}
+      onRetry={retry}
+      reviewSort={reviewsState.reviewSort}
+      onReviewSortChange={reviewsState.setReviewSort}
+      showAllReviews={reviewsState.showAllReviews}
+      onToggleShowAllReviews={reviewsState.toggleShowAllReviews}
+      rating={reviewsState.rating}
+      hasRated={reviewsState.hasRated}
+      onQuickRate={reviewsState.handleQuickRating}
+      onOpenWriteReview={reviewsState.openWriteReview}
+      myReview={reviewsState.myReview}
+      onOpenEditReview={reviewsState.openEditReview}
+      onAlreadySubmittedClick={reviewsState.handleAlreadySubmittedClick}
+      reviewAlert={reviewsState.reviewAlert}
+      onClearAlert={reviewsState.clearReviewAlert}
+    />
+  );
+
+  /* Helper to render ConsultationCard without prop duplication */
+  const renderConsultationCard = () => (
+    <ConsultationCard
+      ref={bookingSectionRef}
+      highlight={highlightBooking}
+      selectedMode={selectedBookingMode}
+      onSelectMode={handleSelectBookingMode}
+      selectedDuration={selectedBookingDuration}
+      onChangeDuration={setSelectedBookingDuration}
+      bookingOptions={bookingOptions}
+      advocate={advocate}
+      isOnline={isOnline}
+      loading={bookingOptionsLoading}
+      onProceed={handleProceedToBooking}
+    />
+  );
 
   /* =========================================================
      RENDER
   ========================================================= */
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-28 lg:pb-16">
       <style>{`
         .no-scrollbar {
           -ms-overflow-style: none;
@@ -892,6 +957,11 @@ useEffect(() => {
             courts={courts}
           />
 
+          {/* MOBILE / TABLET ONLY: Consult Now Card right below About Section */}
+          <div className="block lg:hidden">
+            {renderConsultationCard()}
+          </div>
+
           <TeamSection
             team={advocate?.team}
             onViewMember={(memberId) =>
@@ -899,12 +969,15 @@ useEffect(() => {
             }
           />
 
-          <WhyChooseSection
-            advocateName={advocateName}
-            whyChooseList={
-              whyChooseList
-            }
-          />
+          {/* MOBILE ONLY: Hidden on mobile screens */}
+          <div className="hidden sm:block">
+            <WhyChooseSection
+              advocateName={advocateName}
+              whyChooseList={
+                whyChooseList
+              }
+            />
+          </div>
 
           <EducationSection
             educationList={
@@ -933,79 +1006,10 @@ useEffect(() => {
             }
           />
 
-          <ReviewsSection
-            hasReviews={hasReviews}
-            avgRating={avgRating}
-            reviewsCount={
-              reviewsCount
-            }
-            filledStars={
-              filledStars
-            }
-            ratingDistribution={
-              ratingDistribution
-            }
-            reviews={
-              reviewsState.reviews
-            }
-            sortedReviews={
-              reviewsState.sortedReviews
-            }
-            visibleReviews={
-              reviewsState.visibleReviews
-            }
-            reviewsLoading={
-              reviewsState.reviewsLoading
-            }
-            reviewsError={
-              reviewsState.reviewsError
-            }
-            onRetry={retry}
-            reviewSort={
-              reviewsState.reviewSort
-            }
-            onReviewSortChange={
-              reviewsState.setReviewSort
-            }
-            showAllReviews={
-              reviewsState.showAllReviews
-            }
-            onToggleShowAllReviews={
-              reviewsState
-                .toggleShowAllReviews
-            }
-            rating={
-              reviewsState.rating
-            }
-            hasRated={
-              reviewsState.hasRated
-            }
-            onQuickRate={
-              reviewsState
-                .handleQuickRating
-            }
-            onOpenWriteReview={
-              reviewsState
-                .openWriteReview
-            }
-            myReview={
-              reviewsState.myReview
-            }
-            onOpenEditReview={
-              reviewsState
-                .openEditReview
-            }
-            onAlreadySubmittedClick={
-              reviewsState
-                .handleAlreadySubmittedClick
-            }
-            reviewAlert={
-              reviewsState.reviewAlert
-            }
-            onClearAlert={
-              reviewsState.clearReviewAlert
-            }
-          />
+          {/* DESKTOP ONLY: Ratings & Reviews stays in left column on web */}
+          <div className="hidden lg:block">
+            {renderReviewsSection()}
+          </div>
 
           <ProfessionalBackgroundSection
             experienceList={
@@ -1027,26 +1031,20 @@ useEffect(() => {
             faqs={faqs}
           />
 
-          <ConsultationProcessSection />
+          {/* DESKTOP ONLY: How Consultation Works stays in left column on web */}
+          <div className="hidden lg:block">
+            <ConsultationProcessSection />
+          </div>
         </div>
 
         {/* RIGHT */}
 
         <div className="lg:col-span-4 relative">
           <div className="lg:sticky lg:top-6 space-y-6">
-            <ConsultationCard
-              ref={bookingSectionRef}
-              highlight={highlightBooking}
-              selectedMode={selectedBookingMode}
-              onSelectMode={handleSelectBookingMode}
-              selectedDuration={selectedBookingDuration}
-              onChangeDuration={setSelectedBookingDuration}
-              bookingOptions={bookingOptions}
-              advocate={advocate}
-              isOnline={isOnline}
-              loading={bookingOptionsLoading}
-              onProceed={handleProceedToBooking}
-            />
+            {/* DESKTOP ONLY: Sticky right card */}
+            <div className="hidden lg:block">
+              {renderConsultationCard()}
+            </div>
 
             <OfficeInformation
               advocateName={
@@ -1122,6 +1120,12 @@ useEffect(() => {
         }
       />
 
+      {/* ================= MOBILE / TABLET ONLY: REVIEWS & HOW IT WORKS BELOW SIMILAR ADVOCATES ================= */}
+      <div className="block lg:hidden space-y-6 mt-8">
+        {renderReviewsSection()}
+        <ConsultationProcessSection />
+      </div>
+
       {/* ================= USER LOCATION MODAL (FOR IN-PERSON) ================= */}
 
       <UserLocationModal
@@ -1192,6 +1196,45 @@ useEffect(() => {
             .closeWriteReview
         }
       />
+
+      {/* ================= MOBILE STICKY BOTTOM ACTION BAR ================= */}
+      <div className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 bg-white/95 px-4 py-3 backdrop-blur-md shadow-[0_-8px_30px_rgba(15,23,42,0.08)] lg:hidden">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block leading-tight">
+              Consultation Fee
+            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-lg font-black text-slate-950">
+                {displayMinFee > 0 ? `₹${displayMinFee.toLocaleString("en-IN")}` : "Available"}
+              </span>
+              {displayMinFee > 0 && (
+                <span className="text-[11px] text-slate-500 font-medium">/ session</span>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (bookingSectionRef.current) {
+                bookingSectionRef.current.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+                setHighlightBooking(true);
+                setTimeout(() => setHighlightBooking(false), 2200);
+              } else {
+                handleProceedToBooking();
+              }
+            }}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-amber-600 active:scale-95"
+          >
+            <CalendarCheck size={15} />
+            <span>Book Consultation</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

@@ -73,8 +73,8 @@ export default function ConsultancyList() {
         />
 
         {/* Filter Controls */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="consultancy-status" className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <label htmlFor="consultancy-status" className="text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">
             Status:
           </label>
           <select
@@ -84,7 +84,7 @@ export default function ConsultancyList() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+            className="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-xs"
           >
             <option value="">All Consultations</option>
             <option value="PENDING">Pending (Action Required)</option>

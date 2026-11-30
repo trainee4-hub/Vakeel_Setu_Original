@@ -258,7 +258,7 @@ const AdvocateCard = ({ advocate, onViewAdvocate }) => {
         border
         border-slate-200
         bg-white
-        p-5
+        p-4
         shadow-sm
         transition-all
         duration-300
@@ -268,14 +268,223 @@ const AdvocateCard = ({ advocate, onViewAdvocate }) => {
         sm:p-6
       "
     >
+      {/* ================= MOBILE VIEW (< sm) ================= */}
+      <div className="flex sm:hidden flex-col h-full w-full justify-between">
+        {/* Mobile Header: Avatar + Advocate Info */}
+        <div className="flex items-start gap-3 w-full min-w-0">
+          {/* Avatar with presence dot */}
+          <div className="relative size-16 shrink-0">
+            <div
+              className={`
+                h-full w-full overflow-hidden rounded-full border-2 bg-slate-100 transition-colors duration-300
+                ${isOnline ? "border-emerald-500" : "border-slate-300"}
+              `}
+            >
+              {smallPhotoUrl ? (
+                <img
+                  src={getSmallImageUrl(smallPhotoUrl) || "/default-avatar.png"}
+                  alt={fullName || "Advocate"}
+                  className="h-full w-full object-cover"
+                  onError={(event) => {
+                    event.currentTarget.style.display = "none";
+                    const fallback = event.currentTarget.nextElementSibling;
+                    if (fallback) fallback.style.display = "flex";
+                  }}
+                />
+              ) : null}
+
+              <div
+                className="h-full w-full items-center justify-center bg-slate-100"
+                style={{ display: smallPhotoUrl ? "none" : "flex" }}
+              >
+                <span className="text-xl font-bold text-amber-600">
+                  {(fullName || "A").charAt(0).toUpperCase()}
+                </span>
+              </div>
+            </div>
+
+            {/* Presence dot */}
+            <div
+              className="absolute -bottom-0.5 -right-0.5 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-white shadow-xs"
+              aria-label={isOnline ? "Online" : "Offline"}
+            >
+              {isOnline ? (
+                <span className="relative flex h-3 w-3">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+                </span>
+              ) : (
+                <span className="h-3 w-3 rounded-full bg-slate-400" />
+              )}
+            </div>
+          </div>
+
+          {/* Right of Avatar: Name, Verified, Status, Court, Rating */}
+          <div className="flex-1 min-w-0 flex flex-col justify-center">
+            {/* Name + Verified + Online status */}
+            <div className="flex items-center gap-1.5 w-full min-w-0">
+              <h4
+                className="min-w-0 truncate text-[16px] font-bold leading-tight tracking-tight text-slate-900"
+                title={fullName || "Advocate"}
+              >
+                {fullName || "Advocate"}
+              </h4>
+              <MdVerified className="inline-block shrink-0 text-[16px] text-[#1D9BF0]" />
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  isOnline
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border border-slate-200 bg-slate-100 text-slate-600"
+                }`}
+              >
+                <span
+                  className={`size-1.5 rounded-full ${
+                    isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                  }`}
+                />
+                {isOnline ? "Online" : "Offline"}
+              </span>
+            </div>
+
+            {/* Court */}
+            <div className="mt-1 flex w-full min-w-0 items-center gap-1 text-amber-600 text-[12px] font-medium">
+              <FaLandmarkDome className="shrink-0 text-[12px]" />
+              <span className="min-w-0 truncate" title={displayCourt}>
+                {displayCourt}
+              </span>
+            </div>
+
+            {/* Rating & Cases Handled */}
+            <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500 flex-wrap">
+              <div className="flex items-center gap-1">
+                <FaStar className="shrink-0 text-[12px] text-amber-500" />
+                <span className="font-bold text-slate-900 text-[12px]">
+                  {hasRating ? formattedRating : "New"}
+                </span>
+                <span className="text-slate-400 text-[11px]">
+                  {hasRating && reviewCount > 0 ? `(${reviewCount})` : ""}
+                </span>
+              </div>
+              <span className="text-slate-300">•</span>
+              <div className="flex items-center gap-1 text-slate-600">
+                <FaGavel className="shrink-0 text-[11px] text-amber-600" />
+                <span>
+                  {casesHandled !== null && casesHandled !== undefined
+                    ? `${casesHandled} Cases`
+                    : "Cases N/A"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Details: Location, Experience, Language, Practice */}
+        <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px] text-slate-600">
+          <div className="flex min-w-0 items-center gap-1">
+            <FaLocationDot className="shrink-0 text-[13px] text-amber-600" />
+            <span className="min-w-0 truncate" title={displayLocation || "India"}>
+              {displayLocation || "India"}
+            </span>
+          </div>
+
+          <div className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+            <IoTimeOutline className="shrink-0 text-[14px] text-amber-600" />
+            <span className="truncate">
+              {experienceYears !== null && experienceYears !== undefined
+                ? `${experienceYears} Years`
+                : "Exp. N/A"}
+            </span>
+          </div>
+
+          <div className="flex min-w-0 items-center gap-1">
+            <IoLanguageOutline className="shrink-0 text-[13px] text-amber-600" />
+            <span
+              translate="no"
+              className="notranslate min-w-0 truncate"
+              title={
+                safeLanguages.length
+                  ? safeLanguages
+                      .filter((l) => Boolean(l) && l.toLowerCase() !== "no")
+                      .map((l) => l.charAt(0).toUpperCase() + l.slice(1))
+                      .join(", ")
+                  : "Languages N/A"
+              }
+            >
+              {safeLanguages.length
+                ? `${safeLanguages
+                    .filter((l) => Boolean(l) && l.toLowerCase() !== "no")
+                    .map((l) => l.charAt(0).toUpperCase() + l.slice(1))
+                    .slice(0, 2)
+                    .join(", ")}${
+                    safeLanguages.filter((l) => Boolean(l) && l.toLowerCase() !== "no").length > 2
+                      ? " .."
+                      : ""
+                  }`
+                : "Languages N/A"}
+            </span>
+          </div>
+
+          <div className="flex min-w-0 items-center gap-1">
+            <ChipIcon />
+            <span className="min-w-0 truncate" title={displayPracticeArea}>
+              {displayPracticeArea}
+            </span>
+          </div>
+        </div>
+
+        {/* Mobile Fee & Book */}
+        <div className="mt-3.5 flex w-full items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div className="flex min-w-0 items-baseline">
+            <span className="text-[18px] font-bold leading-none tracking-tight text-slate-900">
+              {primaryPricing
+                ? `₹${Number(primaryPricing.price).toLocaleString("en-IN")}`
+                : "Contact"}
+            </span>
+            {primaryPricing && (
+              <span className="ml-1 whitespace-nowrap text-[12px] text-slate-500">
+                / {primaryPricing.durationMinutes} min
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleBookClick}
+            className="
+              notranslate
+              h-9
+              min-w-[88px]
+              shrink-0
+              whitespace-nowrap
+              rounded-lg
+              bg-amber-500
+              px-4
+              text-[12px]
+              font-bold
+              text-white
+              shadow-md
+              shadow-amber-500/20
+              transition-all
+              duration-300
+              hover:bg-amber-600
+              active:scale-95
+            "
+            translate="no"
+          >
+            {getBookLabel(language)}
+          </button>
+        </div>
+      </div>
+
+      {/* ================= DESKTOP VIEW (sm:grid) ================= */}
       <div
         className="
-          grid
+          hidden
+          sm:grid
           h-full
           min-w-0
-          grid-cols-1
-          gap-5
           sm:grid-cols-[96px_minmax(0,1fr)]
+          gap-5
         "
       >
         {/* ================= LEFT ================= */}

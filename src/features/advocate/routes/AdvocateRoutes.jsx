@@ -8,6 +8,7 @@ import {
 import ProtectedRoute from "@app/routes/ProtectedRoute";
 import AdvocateProfileGuard from "./AdvocateProfileGuard";
 import AdvocateLayout from "../layouts/AdvocateLayout";
+import ErrorBoundary from "@shared/components/feedback/ErrorBoundary";
 
 import {
   AdvocateDashboard,
@@ -35,7 +36,9 @@ const ADVOCATE_ROLES = [
 const CompleteAdvocateRoute = () => {
   return (
     <AdvocateProfileGuard require="complete">
-      <Outlet />
+      <ErrorBoundary fallbackUrl="/advocate/dashboard" fallbackLabel="Return to Dashboard">
+        <Outlet />
+      </ErrorBoundary>
     </AdvocateProfileGuard>
   );
 };
@@ -122,6 +125,16 @@ export default function AdvocateRoutes() {
             <Route
               path="team/:id"
               element={<AdvocateTeamMemberProfile />}
+            />
+
+            <Route
+              path="network"
+              element={
+                <Navigate
+                  to="/advocate/team"
+                  replace
+                />
+              }
             />
 
             {/* PRICING */}

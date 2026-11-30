@@ -232,8 +232,8 @@ export default function AdvocatesList() {
       />
 
       {/* Tabs */}
-      <div className="border-b border-slate-200">
-        <nav className="-mb-px flex space-x-6" aria-label="Advocate tabs">
+      <div className="border-b border-slate-200 overflow-x-auto scrollbar-none">
+        <nav className="-mb-px flex space-x-3 sm:space-x-6 min-w-max pb-0.5" aria-label="Advocate tabs">
           {tabs.map((tab) => {
             const active = currentTab === tab.id;
             return (
@@ -241,7 +241,7 @@ export default function AdvocatesList() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-medium transition ${
+                className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-medium transition whitespace-nowrap ${
                   active
                     ? "border-amber-500 text-amber-600 font-semibold"
                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
@@ -258,7 +258,7 @@ export default function AdvocatesList() {
       {/* Filter and Search Bar */}
       {currentTab === "all" || currentTab === "rejected" ? (
         <div className="flex flex-wrap items-center gap-3">
-          <form onSubmit={handleSearch} className="flex max-w-md flex-1 gap-2">
+          <form onSubmit={handleSearch} className="flex flex-1 w-full sm:max-w-md gap-2">
             <div className="relative flex-1">
               <input
                 name="search"
@@ -270,7 +270,7 @@ export default function AdvocatesList() {
                     ? "Search by name, email, phone, or bar ID…"
                     : "Search by name, email, or bar ID…"
                 }
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-xs"
               />
               {searchInput ? (
                 <button
@@ -283,7 +283,7 @@ export default function AdvocatesList() {
                 </button>
               ) : null}
             </div>
-            <Button type="submit" variant="secondary" icon="search">
+            <Button type="submit" variant="secondary" icon="search" className="shrink-0">
               Search
             </Button>
             {searchTerm ? (
@@ -291,6 +291,7 @@ export default function AdvocatesList() {
                 type="button"
                 variant="tertiary"
                 onClick={handleClearSearch}
+                className="shrink-0"
               >
                 Clear
               </Button>

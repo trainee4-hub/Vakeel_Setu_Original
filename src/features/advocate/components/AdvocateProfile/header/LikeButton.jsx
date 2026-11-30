@@ -7,10 +7,43 @@ export default function LikeButton({
   disabled = false,
   title,
   onClick,
+  iconOnly = false,
+  className = "",
 }) {
   const count = Number.isFinite(Number(likeCount))
     ? Math.max(0, Number(likeCount))
     : 0;
+
+  if (iconOnly) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled || loading}
+        title={title || (isLiked ? "Unlike" : "Like")}
+        aria-pressed={isLiked}
+        aria-busy={loading}
+        aria-label={isLiked ? "Unlike this advocate" : "Like this advocate"}
+        className={[
+          "flex items-center justify-center p-2 rounded-full transition-all duration-200 active:scale-90",
+          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          loading ? "cursor-wait" : "",
+          isLiked
+            ? "text-rose-500 hover:text-rose-600"
+            : "text-slate-600 hover:text-rose-500",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {isLiked ? (
+          <FaHeart className="size-6 shrink-0 transition-transform duration-200 scale-105" />
+        ) : (
+          <FaRegHeart className="size-6 shrink-0 transition-transform duration-200" />
+        )}
+      </button>
+    );
+  }
 
   return (
     <button

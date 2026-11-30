@@ -22,7 +22,8 @@ export async function submitFeedback({ description, role, token }) {
     throw new Error("Description must be at most 2000 characters long.");
   }
 
-  const isAdvocate = String(role || "").toLowerCase() === "advocate";
+  const roleStr = String(role || "").toLowerCase();
+  const isAdvocate = roleStr === "advocate" || roleStr === "lawyer";
   const primaryEndpoint = isAdvocate ? "/advocate/feedback" : "/user/feedback";
 
   try {

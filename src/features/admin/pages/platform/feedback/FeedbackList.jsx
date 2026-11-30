@@ -86,10 +86,49 @@ export default function FeedbackList() {
           <ResourceTable
             data={data.items}
             keyField="id"
+            renderMobileCard={(item) => (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 transition">
+                {/* Header: Sender Info & Delete Button */}
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 text-sm">{item.name || "Anonymous User"}</p>
+                    <p className="text-xs text-slate-500 font-mono mt-0.5">{item.phone || item.phoneNumber || "No phone"}</p>
+                  </div>
+                  {canDelete ? (
+                    <button
+                      type="button"
+                      onClick={() => setItemToDelete(item)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition shadow-2xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                      title="Delete Feedback"
+                    >
+                      <Icon name="delete" className="text-[15px]" />
+                      <span>Delete</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                {/* Body: Feedback Message */}
+                <div className="space-y-1">
+                  <span className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider">
+                    Feedback Message
+                  </span>
+                  <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3 text-xs text-slate-800 leading-relaxed break-words">
+                    {item.description || item.message || "—"}
+                  </div>
+                </div>
+
+                {/* Footer: Submitted Date */}
+                <div className="flex items-center justify-between pt-1 text-xs text-slate-500">
+                  <span className="text-slate-400 font-medium text-[11px]">Submitted</span>
+                  <span className="font-medium text-slate-600">{formatDate(item.createdAt)}</span>
+                </div>
+              </div>
+            )}
             columns={[
               {
                 key: "sender",
                 header: "Sender",
+                primary: true,
                 render: (row) => (
                   <div className="flex flex-col">
                     <span className="font-semibold text-slate-900">{row.name || "Anonymous User"}</span>
@@ -126,7 +165,7 @@ export default function FeedbackList() {
                     <button
                       type="button"
                       onClick={() => setItemToDelete(row)}
-                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-red-600 hover:bg-red-50 hover:text-red-700 transition shadow-2xs"
                       title="Delete Feedback"
                     >
                       <Icon name="delete" className="text-[16px]" />

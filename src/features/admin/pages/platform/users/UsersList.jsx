@@ -173,7 +173,7 @@ export default function UsersList() {
 
       {/* Filters Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <form onSubmit={handleSearch} className="flex flex-1 max-w-md gap-2">
+        <form onSubmit={handleSearch} className="flex flex-1 w-full sm:max-w-md gap-2">
           <div className="relative flex-1">
             <input
               name="search"
@@ -181,7 +181,7 @@ export default function UsersList() {
               value={searchInput}
               onChange={handleInputChange}
               placeholder="Search by name, email, or phone…"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-xs"
             />
             {searchInput ? (
               <button
@@ -194,7 +194,7 @@ export default function UsersList() {
               </button>
             ) : null}
           </div>
-          <Button type="submit" variant="secondary" icon="search">
+          <Button type="submit" variant="secondary" icon="search" className="shrink-0">
             Search
           </Button>
           {searchTerm ? (
@@ -202,6 +202,7 @@ export default function UsersList() {
               type="button"
               variant="tertiary"
               onClick={handleClearSearch}
+              className="shrink-0"
             >
               Clear
             </Button>

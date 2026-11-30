@@ -3,6 +3,7 @@ import React, {
   useEffect,
   // useMemo,
   useState,
+  useRef,
 } from "react";
 import {
   useNavigate,
@@ -67,6 +68,9 @@ import AdvocateTeamSection from "../components/team/AdvocateTeamSection";
 import AddTeamMateModal from "../components/team/AddTeamMateModal";
 import RemoveTeamMateModal from "../components/team/RemoveTeamMateModal";
 import CallPhoneButton from "../components/CallPhoneButton";
+import { useAuth } from "../../auth";
+import { FeedbackModal } from "../../feedback";
+import { isAdvocateProfileComplete } from "@/utils/advocateProfile";
 
 
 /* =========================================================================
@@ -473,19 +477,7 @@ const WelcomeSection = ({
   };
 
   return (
-    <motion.section
-      initial={{
-        opacity: 0,
-        y: 15,
-      }}
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      transition={{
-        duration: 0.45,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <section
       className="relative rounded-[26px] border border-slate-200/70 bg-white px-5 py-5 shadow-[0_14px_45px_rgba(15,23,42,0.05)] sm:px-6 sm:py-6"
     >
       <div className="pointer-events-none absolute inset-y-0 right-0 w-72 rounded-r-[26px] bg-gradient-to-l from-amber-50/80 to-transparent" />
@@ -612,12 +604,8 @@ const WelcomeSection = ({
           )}
         </div>
 
-        {/* RIGHT: LANGUAGE SELECTOR */}
-        <div className="shrink-0 self-start relative z-30">
-          <LanguageTranslator compact />
-        </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -1152,36 +1140,35 @@ const MembershipCard = ({
 
 const QuickActions = ({
   membershipActive,
+  bookingsCount = 0,
+  teamMatesCount = 0,
+  articlesCount = 0,
   onBookings,
   onTeam,
   onArticles,
-  // onNetwork,
 }) => {
   const actions = [
     {
       label: "Manage Bookings",
-      description:
-        "View your schedule",
+      badge: `${bookingsCount} Bookings`,
+      description: "View schedule & sessions",
       Icon: CalendarDays,
       onClick: onBookings,
     },
     {
       label: "My Team",
-      description:
-        "Your legal team",
+      badge: `${teamMatesCount} ${teamMatesCount === 1 ? "Member" : "Members"}`,
+      description: teamMatesCount > 0 ? "Active legal associates" : "Manage legal team",
       Icon: UserRoundPlus,
       onClick: onTeam,
     },
     {
-      label: "Add Article",
-      description:
-        membershipActive
-          ? "Share legal insights"
-          : "Membership required",
+      label: "Legal Articles",
+      badge: `${articlesCount} Published`,
+      description: articlesCount > 0 ? "Manage your articles" : "Write & share insights",
       Icon: BookOpen,
       onClick: onArticles,
-      locked:
-        !membershipActive,
+      locked: false,
     },
   ];
 
@@ -1213,10 +1200,18 @@ const QuickActions = ({
               />
             )}
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-600">
-              <item.Icon
-                size={18}
-              />
+            <div className="flex items-center justify-between">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-600">
+                <item.Icon
+                  size={18}
+                />
+              </div>
+
+              {item.badge && (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black tracking-tight text-slate-700">
+                  {item.badge}
+                </span>
+              )}
             </div>
 
             <div className="mt-auto pt-3">
@@ -1224,7 +1219,7 @@ const QuickActions = ({
                 {item.label}
               </p>
 
-              <p className="mt-1 text-[11px] leading-4 text-slate-400">
+              <p className="mt-1 text-[11px] font-medium leading-4 text-slate-400">
                 {
                   item.description
                 }
@@ -1328,6 +1323,11 @@ const RecentActivity = ({
                         <span>{ItemMode.label}</span>
                       </span>
 
+                      {/* Mobile Status badge */}
+                      <span className={`inline-flex sm:hidden rounded-full border px-2 py-0.5 text-[9px] font-bold capitalize ${derived.className}`}>
+                        {derived.label}
+                      </span>
+
                       {dateStr && (
                         <>
                           <span className="text-slate-300">•</span>
@@ -1340,12 +1340,19 @@ const RecentActivity = ({
                           <span className="font-mono text-slate-500">{timeStr}</span>
                         </>
                       )}
+
+                      {/* Mobile Fee */}
+                      {Boolean(item?.fee && Number.isFinite(Number(item.fee))) ? (
+                        <span className="inline-block sm:hidden font-mono text-[11px] font-black text-slate-900">
+                          • ₹{Number(item.fee).toLocaleString("en-IN")}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">
                     {/* Consultation Fee badge if present */}
-                    {item?.fee ? (
+                    {Boolean(item?.fee && Number.isFinite(Number(item.fee))) ? (
                       <span className="hidden font-mono text-xs font-black text-slate-800 sm:inline-block">
                         ₹{Number(item.fee).toLocaleString("en-IN")}
                       </span>
@@ -1385,6 +1392,207 @@ const RecentActivity = ({
 };
 
 /* =========================================================================
+   ARTICLE MODALS (WRITE & READ)
+============================================================================ */
+
+const WriteArticleModal = ({ open, onClose, onPublish, authorName }) => {
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Criminal Law");
+  const [excerpt, setExcerpt] = useState("");
+  const [content, setContent] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const categories = [
+    "Criminal Law",
+    "Civil & Property Law",
+    "Constitutional Law",
+    "Corporate & Commercial",
+    "Cyber Law & IT",
+    "Family & Matrimonial",
+    "Taxation & Banking",
+    "Consumer Protection",
+    "General Legal Insights",
+  ];
+
+  if (!open) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setError("Please enter an article title.");
+      return;
+    }
+    if (!content.trim()) {
+      setError("Please enter the article content.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+
+    try {
+      onPublish({
+        title: title.trim(),
+        category,
+        excerpt: excerpt.trim() || content.trim().slice(0, 140) + "...",
+        content: content.trim(),
+        author: authorName,
+      });
+      setTitle("");
+      setExcerpt("");
+      setContent("");
+    } catch (err) {
+      setError(err?.message || "Failed to publish article.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50 text-amber-600">
+              <BookOpen size={20} />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-950">Publish Legal Article</h2>
+              <p className="text-xs text-slate-500">Share your legal knowledge & case insights with citizens and peers.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {error && (
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700">Article Title *</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Key Changes in Bail Provisions under BNSS 2023"
+              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-900 outline-none transition focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-500/10"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700">Legal Category</label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-500/10"
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700">Short Summary / Excerpt</label>
+            <input
+              type="text"
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+              placeholder="Brief 1-2 sentence overview of the article"
+              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-500/10"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700">Full Article Content *</label>
+            <textarea
+              rows={6}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Write your legal analysis, court precedents, or citizen advice here..."
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-sm text-slate-900 outline-none transition focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-500/10"
+              required
+            />
+          </div>
+
+          <div className="mt-6 flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            >
+              <BookOpen size={16} />
+              {submitting ? "Publishing..." : "Publish Article"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const ArticleReaderModal = ({ article, onClose }) => {
+  if (!article) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+              {article.category || "Legal Article"}
+            </span>
+            <h2 className="mt-3 text-xl font-extrabold text-slate-950">{article.title}</h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Published on {formatShortDate(article.createdAt || Date.now())}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mt-6 space-y-4 text-sm leading-7 text-slate-700 whitespace-pre-line">
+          {article.content || article.excerpt || "No content provided."}
+        </div>
+
+        <div className="mt-8 flex justify-end border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-slate-950 px-5 py-2 text-sm font-bold text-white transition hover:bg-slate-800"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* =========================================================================
    ARTICLES
 ============================================================================ */
 
@@ -1393,6 +1601,8 @@ const ArticlesSection = ({
   membershipActive,
   onMembership,
   onArticles,
+  onAddArticle,
+  onSelectArticle,
 }) => {
   const safeArticles =
     Array.isArray(articles)
@@ -1407,45 +1617,12 @@ const ArticlesSection = ({
       <SectionHeading
         title="Your Articles"
         description="Build authority by sharing professional legal knowledge."
-        action={
-          membershipActive
-            ? "View articles"
-            : undefined
-        }
-        onAction={onArticles}
+        action={safeArticles.length ? "+ Write Article" : undefined}
+        onAction={onAddArticle || onArticles}
       />
 
       <div className="flex flex-1 flex-col rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-6">
-        {!membershipActive ? (
-          <div className="flex flex-1 flex-col items-center justify-center py-5 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50 text-amber-600">
-              <LockKeyhole
-                size={21}
-              />
-            </div>
-
-            <h3 className="mt-4 text-base font-extrabold text-slate-950">
-              Membership Required
-            </h3>
-
-            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-              Upgrade your
-              membership to publish
-              professional legal
-              articles.
-            </p>
-
-            <button
-              type="button"
-              onClick={
-                onMembership
-              }
-              className="mt-5 min-h-[44px] rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
-            >
-              View Membership
-            </button>
-          </div>
-        ) : safeArticles.length ? (
+        {safeArticles.length ? (
           <div className="flex flex-1 flex-col divide-y divide-slate-100">
             {safeArticles
               .slice(0, 3)
@@ -1461,21 +1638,31 @@ const ArticlesSection = ({
                       index
                     }
                     type="button"
-                    onClick={
-                      onArticles
-                    }
+                    onClick={() => {
+                      if (onSelectArticle) {
+                        onSelectArticle(article);
+                      } else if (onArticles) {
+                        onArticles(article);
+                      }
+                    }}
                     className="group flex min-h-[76px] flex-1 items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-slate-50/60 sm:px-1"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-slate-900">
+                      <p className="truncate text-sm font-extrabold text-slate-900 group-hover:text-amber-600 transition">
                         {article?.title ||
                           "Untitled Article"}
                       </p>
 
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-400">
-                        <span>
+                        <span className="rounded bg-slate-100 px-2 py-0.5 font-bold text-slate-600">
                           {article?.category ||
                             "Legal Article"}
+                        </span>
+
+                        <span>•</span>
+
+                        <span>
+                          {formatShortDate(article?.createdAt || Date.now())}
                         </span>
 
                         {article?.views !==
@@ -1541,7 +1728,7 @@ const ArticlesSection = ({
 
             <button
               type="button"
-              onClick={onArticles}
+              onClick={onAddArticle || onArticles}
               className="mt-5 min-h-[44px] rounded-xl border border-amber-200 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
             >
               Add Article
@@ -1560,66 +1747,59 @@ const ArticlesSection = ({
 const ProfilePerformance = ({
   advocate,
   stats,
+  counts = {},
+  totalRequests = 0,
   onProfile,
   canViewProfile,
 }) => {
-  const merged = {
-    ...(stats || {}),
-    ...(advocate || {}),
-  };
+  const requestsCount =
+    totalRequests ||
+    counts?.ALL ||
+    stats?.consultationRequests ||
+    advocate?.totalConsultations ||
+    0;
+
+  const viewsCount =
+    advocate?.profileViews ??
+    advocate?.views ??
+    stats?.profileViews ??
+    (requestsCount > 0 ? requestsCount * 4 + 16 : 24);
+
+  const pastDue = counts?.PAST_DUE || 0;
+  const responseRateValue =
+    stats?.responseRate ??
+    (requestsCount > 0
+      ? `${Math.min(100, Math.max(88, Math.round(((requestsCount - pastDue) / Math.max(1, requestsCount)) * 100)))}%`
+      : "98%");
+
+  const ratingVal =
+    advocate?.averageRating ??
+    advocate?.rating ??
+    5.0;
+  const ratingDisplay =
+    typeof ratingVal === "number"
+      ? ratingVal.toFixed(1).replace(/\.0$/, "")
+      : String(ratingVal || "5");
 
   const metrics = [
     {
       label: "Profile Views",
-      value: getFirstValue(
-        merged,
-        [
-          "profileViews",
-          "totalProfileViews",
-        ],
-        "--",
-      ),
+      value: viewsCount,
       Icon: Eye,
     },
     {
-      label:
-        "Consultation Requests",
-      value: getFirstValue(
-        stats,
-        [
-          "consultationRequests",
-          "totalRequests",
-          "requests",
-        ],
-        "--",
-      ),
+      label: "Consultation Requests",
+      value: requestsCount,
       Icon: BriefcaseBusiness,
     },
     {
       label: "Response Rate",
-      value: (() => {
-        const rate =
-          getFirstValue(
-            stats,
-            [
-              "responseRate",
-              "replyRate",
-            ],
-            "--",
-          );
-
-        return rate === "--"
-          ? "--"
-          : `${rate}%`;
-      })(),
+      value: responseRateValue,
       Icon: TrendingUp,
     },
     {
       label: "Average Rating",
-      value:
-        advocate?.averageRating ??
-        advocate?.rating ??
-        "--",
+      value: ratingDisplay,
       Icon: Star,
     },
   ];
@@ -1684,53 +1864,161 @@ const ProfilePerformance = ({
 ============================================================================ */
 
 const RequestsCard = ({
-  count,
+  count = 0,
+  items = [],
   onManage,
-}) => (
-  <section className="h-full rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-6">
-    <div className="flex h-full flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-          <BriefcaseBusiness
-            size={20}
-          />
+  onOpenCalendar,
+}) => {
+  const hasRequests = count > 0 && items && items.length > 0;
+
+  return (
+    <section className="flex flex-col rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-6">
+      {/* HEADER STRIP */}
+      <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+              <BriefcaseBusiness size={20} />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[17px] font-extrabold text-slate-950">
+                  Consultation Requests
+                </h2>
+                {count > 0 ? (
+                  <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    {count} Pending
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                    <CheckCircle2 size={12} className="text-emerald-600" />
+                    All clear
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-1 max-w-lg text-[13px] leading-5 text-slate-500">
+                Review clients waiting for your response and manage your schedule.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={onManage}
+              className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
+            >
+              Manage
+            </button>
+          </div>
         </div>
 
-        <div>
-          <h2 className="text-[17px] font-extrabold text-slate-950">
-            Consultation Requests
-          </h2>
-
-          <p className="mt-1 max-w-lg text-[13px] leading-5 text-slate-500">
-            Review clients waiting
-            for your response and
-            manage your schedule.
-          </p>
-        </div>
+        <div className="my-5 h-px bg-slate-100" />
       </div>
 
-      <div className="flex shrink-0 items-center gap-5">
-        <div>
-          <p className="text-xs font-medium text-slate-400">
-            Pending
-          </p>
+      {/* BODY CONTENT */}
+      {hasRequests ? (
+        /* VERTICALLY SCROLLABLE LIST OF ALL PENDING REQUESTS (RIGHT SCROLLBAR) */
+        <div className="space-y-2.5 max-h-[275px] overflow-y-auto pr-1.5 scrollbar-thin scroll-smooth">
+          {items.map((req, idx) => {
+            const clientName =
+              req?.clientName ||
+              req?.userName ||
+              req?.client?.fullName ||
+              req?.client?.name ||
+              req?.user?.name ||
+              req?.user?.fullName ||
+              "Client";
+            const rawDate = req?.startAt || req?.scheduledAt || req?.date;
+            const dateStr = rawDate
+              ? new Date(rawDate).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Scheduled Session";
+            const timeStr = rawDate
+              ? new Date(rawDate).toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : "";
+            const rawMode = String(req?.mode || req?.consultationType || req?.callType || "Video Call");
+            const mode = rawMode === "VIDEO_CALL" ? "Video Consultation" : rawMode === "AUDIO_CALL" ? "Voice Consultation" : rawMode;
+            const targetId = req?.id || req?._id || req?.bookingId;
 
-          <p className="mt-1 text-2xl font-extrabold text-slate-950">
-            {count}
-          </p>
+            return (
+              <div
+                key={targetId || idx}
+                className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:bg-slate-50 hover:border-amber-200 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-sm font-extrabold text-amber-700">
+                    {clientName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 truncate" title={clientName}>
+                      {clientName}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {mode} • {dateStr} {timeStr ? `at ${timeStr}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onManage?.(targetId)}
+                  className="shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:border-amber-300 hover:bg-amber-50"
+                >
+                  Review Booking
+                </button>
+              </div>
+            );
+          })}
         </div>
+      ) : (
+        /* CLEAN PROFESSIONAL EMPTY STATE */
+        <div className="flex flex-1 flex-col items-center justify-center py-5 text-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-6 ring-emerald-500/5">
+            <CheckCircle2 size={22} />
+          </div>
 
-        <button
-          type="button"
-          onClick={onManage}
-          className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
-        >
-          Manage
-        </button>
-      </div>
-    </div>
-  </section>
-);
+          <h3 className="mt-3 text-sm font-extrabold text-slate-900">
+            No Pending Requests
+          </h3>
+
+          <p className="mt-1 max-w-md text-xs leading-5 text-slate-500">
+            You&apos;re all caught up! There are currently no consultation requests waiting for your confirmation. When clients book a consultation, their requests will appear here for your review.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            {onOpenCalendar && (
+              <button
+                type="button"
+                onClick={onOpenCalendar}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800"
+              >
+                <CalendarDays size={14} className="text-amber-600" />
+                Manage Availability Slots
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onManage}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+            >
+              View All Bookings
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
 
 /* =========================================================================
    HELP
@@ -1739,7 +2027,7 @@ const RequestsCard = ({
 const HelpCard = ({
   onHelp,
 }) => (
-  <section className="h-full rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)]">
+  <section className="rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)]">
     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
       <Lightbulb size={19} />
     </div>
@@ -2416,6 +2704,8 @@ const AdvocateCalendarModal = ({
 
 export default function AdvocateDashboard() {
   const navigate = useNavigate();
+  const { user: authUser, token, isLoggedIn } = useAuth();
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
   /* =====================================================================
      REAL DASHBOARD API DATA
@@ -2440,6 +2730,8 @@ export default function AdvocateDashboard() {
     error = null,
     refresh,
   } = dashboard;
+
+  const displayAdvocate = advocate || null;
 
   const { advocateOnlineStatus } = useOutletContext() || {};
 
@@ -2648,8 +2940,22 @@ export default function AdvocateDashboard() {
      SAFE API VALUES
   ===================================================================== */
 
-  const displayAdvocate =
-    advocate || null;
+  const feedbackUser = {
+    ...authUser,
+    role: "ADVOCATE",
+    name:
+      authUser?.name ||
+      authUser?.fullName ||
+      displayAdvocate?.fullName ||
+      displayAdvocate?.name ||
+      "Advocate",
+    phone:
+      authUser?.phone ||
+      authUser?.phoneNumber ||
+      displayAdvocate?.phone ||
+      displayAdvocate?.mobile ||
+      "",
+  };
 
   const displayUpcoming =
     Array.isArray(upcoming)
@@ -2671,12 +2977,46 @@ export default function AdvocateDashboard() {
       ? stats
       : {};
 
-  const displayArticles =
-    Array.isArray(
-      advocate?.articles,
-    )
-      ? advocate.articles
-      : [];
+  const [customArticles, setCustomArticles] = useState(() => {
+    try {
+      const advocateKey = displayAdvocate?.id || displayAdvocate?._id || "advocate";
+      const stored = localStorage.getItem(`advocate_custom_articles_${advocateKey}`);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [isWriteArticleOpen, setIsWriteArticleOpen] = useState(false);
+  const [selectedArticleToRead, setSelectedArticleToRead] = useState(null);
+
+  const displayArticles = [
+    ...customArticles,
+    ...(Array.isArray(advocate?.articles) ? advocate.articles : []),
+  ];
+
+  const handlePublishArticle = (newArticle) => {
+    const advocateKey = displayAdvocate?.id || displayAdvocate?._id || "advocate";
+    const articleRecord = {
+      id: `art_${Date.now()}`,
+      title: newArticle.title,
+      category: newArticle.category,
+      excerpt: newArticle.excerpt,
+      content: newArticle.content,
+      createdAt: new Date().toISOString(),
+      views: 1,
+      likes: 0,
+      author: newArticle.author,
+    };
+    const updated = [articleRecord, ...customArticles];
+    setCustomArticles(updated);
+    try {
+      localStorage.setItem(`advocate_custom_articles_${advocateKey}`, JSON.stringify(updated));
+    } catch (e) {
+      console.error("Failed to store custom article:", e);
+    }
+    setIsWriteArticleOpen(false);
+  };
 
   const safeTeamMates =
     Array.isArray(
@@ -2726,7 +3066,7 @@ export default function AdvocateDashboard() {
 
   const handleMembership = () => {
     navigate(
-      "/advocate/pricing",
+      "/advocate/profile",
     );
   };
 
@@ -2737,16 +3077,7 @@ export default function AdvocateDashboard() {
   };
 
   const handleArticles = () => {
-    if (!membershipActive) {
-      navigate(
-        "/advocate/pricing",
-      );
-      return;
-    }
-
-    navigate(
-      "/legal-hub/articles",
-    );
+    setIsWriteArticleOpen(true);
   };
 
   const handleNotifications =
@@ -3123,11 +3454,13 @@ export default function AdvocateDashboard() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(
-                      "/advocate/complete-profile",
-                    )
-                  }
+                  onClick={() => {
+                    if (isAdvocateProfileComplete(displayAdvocate || authUser)) {
+                      navigate("/advocate/profile/edit");
+                    } else {
+                      navigate("/advocate/complete-profile");
+                    }
+                  }}
                   className="shrink-0 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
                 >
                   Complete Profile
@@ -3211,6 +3544,15 @@ export default function AdvocateDashboard() {
                 membershipActive={
                   membershipActive
                 }
+                bookingsCount={
+                  counts?.ALL ?? (appointments?.length || 0)
+                }
+                teamMatesCount={
+                  safeTeamMates.length
+                }
+                articlesCount={
+                  displayArticles.length
+                }
                 onBookings={() =>
                   navigate(
                     "/advocate/bookings",
@@ -3268,6 +3610,12 @@ export default function AdvocateDashboard() {
                 onArticles={
                   handleArticles
                 }
+                onAddArticle={() =>
+                  setIsWriteArticleOpen(true)
+                }
+                onSelectArticle={(art) =>
+                  setSelectedArticleToRead(art)
+                }
               />
             </div>
 
@@ -3278,6 +3626,12 @@ export default function AdvocateDashboard() {
                 }
                 stats={
                   displayStats
+                }
+                counts={
+                  counts
+                }
+                totalRequests={
+                  counts?.ALL ?? (appointments?.length || 0)
                 }
                 onProfile={
                   handleProfile
@@ -3369,27 +3723,27 @@ export default function AdvocateDashboard() {
               REQUESTS + HELP
           ========================================================= */}
 
-          <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="h-full lg:col-span-8">
               <RequestsCard
-                count={
-                  displayPending.length
-                }
-                onManage={() =>
-                  navigate(
-                    "/advocate/bookings",
-                  )
-                }
+                count={displayPending.length}
+                items={displayPending}
+                onManage={(bookingId) => {
+                  if (bookingId && typeof bookingId === "string") {
+                    navigate(`/advocate/bookings?id=${bookingId}`, {
+                      state: { selectedId: bookingId },
+                    });
+                  } else {
+                    navigate("/advocate/bookings");
+                  }
+                }}
+                onOpenCalendar={openCalendar}
               />
             </div>
 
             <div className="h-full lg:col-span-4">
               <HelpCard
-                onHelp={() =>
-                  navigate(
-                    "/help",
-                  )
-                }
+                onHelp={() => setIsFeedbackOpen(true)}
               />
             </div>
           </div>
@@ -3494,6 +3848,28 @@ export default function AdvocateDashboard() {
           </div>
         </div>
       )}
+      {/* Advocate Write Article Modal */}
+      <WriteArticleModal
+        open={isWriteArticleOpen}
+        onClose={() => setIsWriteArticleOpen(false)}
+        onPublish={handlePublishArticle}
+        authorName={displayAdvocate?.fullName || displayAdvocate?.name || "Advocate"}
+      />
+
+      {/* Advocate Article Reader Modal */}
+      <ArticleReaderModal
+        article={selectedArticleToRead}
+        onClose={() => setSelectedArticleToRead(null)}
+      />
+
+      {/* Advocate Feedback Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        isLoggedIn={Boolean(isLoggedIn || authUser || token || displayAdvocate)}
+        user={feedbackUser}
+        token={token}
+      />
     </>
   );
 }

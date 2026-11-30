@@ -14,18 +14,53 @@ export default class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
 
+  componentDidMount() {
+    window.addEventListener("popstate", this.handleNavigationChange);
+    window.addEventListener("hashchange", this.handleNavigationChange);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("popstate", this.handleNavigationChange);
+    window.removeEventListener("hashchange", this.handleNavigationChange);
+  }
+
   componentDidCatch(error, errorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo?.componentStack);
   }
+
+  componentDidUpdate(prevProps) {
+    if (
+      this.state.hasError &&
+      (prevProps.location?.pathname !== this.props.location?.pathname ||
+        prevProps.location?.search !== this.props.location?.search)
+    ) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
+
+  handleNavigationChange = () => {
+    if (this.state.hasError) {
+      this.setState({ hasError: false, error: null });
+    }
+  };
 
   handleReset = () => {
     this.setState({ hasError: false, error: null });
   };
 
+  handleGoBack = () => {
+    this.handleReset();
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = this.props.fallbackUrl || "/";
+    }
+  };
+
   render() {
     if (this.state.hasError) {
       const fallbackUrl = this.props.fallbackUrl || "/";
-      const fallbackLabel = this.props.fallbackLabel || "Go to homepage";
+      const fallbackLabel = this.props.fallbackLabel || "Go to Homepage";
 
       return (
         <div className="flex min-h-[60vh] items-center justify-center p-6">
@@ -37,6 +72,13 @@ export default class ErrorBoundary extends Component {
             <p className="mt-1 text-sm text-slate-500">
               An unexpected error occurred. You can reload the page or return to safety.
             </p>
+
+            {this.state.error?.message && (
+              <div className="mt-3 w-full rounded-xl border border-red-100 bg-red-50/60 p-2.5 text-left text-xs font-mono text-red-700 break-words">
+                {this.state.error.message}
+              </div>
+            )}
+
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button
                 variant="secondary"
@@ -44,6 +86,13 @@ export default class ErrorBoundary extends Component {
                 onClick={() => window.location.reload()}
               >
                 Reload
+              </Button>
+              <Button
+                variant="secondary"
+                icon="arrow_back"
+                onClick={this.handleGoBack}
+              >
+                Go Back
               </Button>
               <Link
                 to={fallbackUrl}

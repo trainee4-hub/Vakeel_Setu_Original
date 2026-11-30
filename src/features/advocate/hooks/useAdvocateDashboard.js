@@ -203,6 +203,30 @@ export default function useAdvocateDashboard() {
   }, [nextUpcoming]);
 
   /* -----------------------------------------------------------------------
+     PENDING REQUESTS LIST
+     Includes all active client consultations waiting for advocate fulfillment
+     (not completed, not cancelled, not refunded) as well as any literal PENDING.
+  ----------------------------------------------------------------------- */
+
+  const pendingList = useMemo(() => {
+    if (!appointments.length) return [];
+    return appointments.filter((b) => {
+      if (!b) return false;
+      const s = String(b?.status || b?.bookingStatus || "").toUpperCase();
+      if (s === "CANCELLED" || s === "REFUNDED" || s === "REFUND_PENDING") {
+        return false;
+      }
+      const isCompleted = Boolean(
+        b?.completedAt ||
+        s === "COMPLETED" ||
+        b?.callStatus === "COMPLETED"
+      );
+      if (isCompleted) return false;
+      return true;
+    });
+  }, [appointments]);
+
+  /* -----------------------------------------------------------------------
      RECENT ACTIVITY (NEWEST BOOKING FIRST - confirmedAt descending)
   ----------------------------------------------------------------------- */
 
@@ -322,6 +346,7 @@ export default function useAdvocateDashboard() {
     todayBookingsCount,
     upcoming: upcomingList,
     nextUpcoming,
+    pending: pendingList,
     recent: recentList,
     stats,
     earningsSummary,

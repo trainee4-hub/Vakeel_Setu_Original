@@ -47,6 +47,31 @@ export function HelpStatusBadge({ status }) {
   );
 }
 
+export function HelpSourceBadge({ concern }) {
+  const raw = concern || "";
+  const match = raw.match(/^\[(?:Service|Category):\s*([^\]]+)\]\s*\n?/i);
+  const serviceName = match ? match[1].trim() : null;
+
+  if (serviceName) {
+    return (
+      <span
+        className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20 whitespace-nowrap max-w-[130px] truncate"
+        title={`Service: ${serviceName}`}
+      >
+        <span className="text-[10px] uppercase font-bold text-amber-600">Service:</span>
+        <span className="truncate">{serviceName}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-500/20 whitespace-nowrap">
+      <span className="text-[10px] uppercase font-bold text-indigo-500">Page:</span>
+      Home Help
+    </span>
+  );
+}
+
 const STATUS_TABS = [
   { id: "", label: "All", countKey: "total", icon: "inbox" },
   { id: "OPEN", label: "Open", countKey: "OPEN", icon: "pending_actions" },
@@ -197,21 +222,42 @@ export default function HelpRequestsList() {
 
       {/* Search Bar */}
       <div className="flex flex-wrap items-center gap-3">
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row w-full sm:max-w-md gap-2">
+        <form onSubmit={handleSearch} className="flex items-center w-full sm:max-w-md md:max-w-lg gap-2">
           <div className="relative flex-1 min-w-0">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
               <Icon name="search" className="text-[18px]" />
             </div>
             <input
               name="search"
-              type="search"
+              type="text"
               defaultValue={searchTerm}
               placeholder="Search by name, email, phone, ID…"
-              className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-sm transition"
+              className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-24 md:pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-xs transition [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
+            {/* Embedded button for Phone & Tablet (<md) */}
+            <div className="absolute inset-y-1 right-1 flex items-center gap-1 md:hidden">
+              {searchTerm ? (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="rounded-lg p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+                  title="Clear search"
+                >
+                  <Icon name="close" className="text-[16px]" />
+                </button>
+              ) : null}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition focus:outline-none focus:ring-2 focus:ring-amber-500"
+              >
+                <span>Search</span>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button type="submit" variant="secondary" className="flex-1 sm:flex-none justify-center">
+
+          {/* Desktop/Web external buttons (>=md) - exactly like before */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <Button type="submit" variant="secondary" className="justify-center">
               Search
             </Button>
             {searchTerm ? (
@@ -219,7 +265,7 @@ export default function HelpRequestsList() {
                 type="button"
                 variant="tertiary"
                 onClick={handleClearSearch}
-                className="flex-1 sm:flex-none justify-center"
+                className="justify-center"
               >
                 Clear
               </Button>
@@ -262,59 +308,68 @@ export default function HelpRequestsList() {
                   key: "referenceId",
                   header: "Reference ID",
                   primary: true,
-                  className: "whitespace-nowrap font-mono text-xs w-[100px] !px-2 lg:!px-3.5",
+                  className: "whitespace-nowrap font-mono text-xs w-[110px] !px-2 lg:!px-3.5 !text-center",
                   render: (row) => (
-                    <Link
-                      to={ADMIN_PATHS.help.detail(row.id)}
-                      className="font-mono font-bold text-amber-600 hover:text-amber-700 hover:underline whitespace-nowrap text-sm md:text-xs"
-                    >
-                      {row.referenceId || "—"}
-                    </Link>
+                    <div className="flex md:justify-center justify-start">
+                      <Link
+                        to={ADMIN_PATHS.help.detail(row.id)}
+                        className="font-mono font-bold text-amber-600 hover:text-amber-700 hover:underline whitespace-nowrap text-sm tracking-tight"
+                      >
+                        {row.referenceId || "—"}
+                      </Link>
+                    </div>
                   ),
                 },
                 {
                   key: "name",
                   header: "Name",
-                  className: "whitespace-nowrap font-medium text-slate-900 w-[110px] !px-2 lg:!px-3.5",
+                  className: "whitespace-nowrap font-medium text-slate-900 w-[120px] !px-2 lg:!px-3.5 !text-center",
                   render: (row) => (
-                    <Link
-                      to={ADMIN_PATHS.help.detail(row.id)}
-                      className="truncate block max-w-[110px] font-medium text-slate-900 hover:text-amber-600 transition"
-                      title={row.name}
-                    >
-                      {row.name || "—"}
-                    </Link>
-                  ),
-                },
-                {
-                  key: "email",
-                  header: "Email",
-                  className: "text-slate-600 text-xs w-[135px] !px-2 lg:!px-3.5",
-                  render: (row) => (
-                    <span
-                      className="truncate block max-w-[135px] text-xs text-slate-600"
-                      title={row.email}
-                    >
-                      {row.email || "—"}
-                    </span>
+                    <div className="flex md:justify-center justify-start">
+                      <Link
+                        to={ADMIN_PATHS.help.detail(row.id)}
+                        className="truncate block max-w-[130px] font-semibold text-slate-900 hover:text-amber-600 transition text-left md:text-center text-xs"
+                        title={row.name}
+                      >
+                        {row.name || "—"}
+                      </Link>
+                    </div>
                   ),
                 },
                 {
                   key: "phoneNumber",
                   header: "Phone",
-                  className: "font-mono text-xs text-slate-700 whitespace-nowrap w-[95px] !px-2 lg:!px-3.5",
-                  render: (row) => row.phoneNumber || row.phone || "—",
+                  className: "font-mono text-xs text-slate-700 whitespace-nowrap w-[100px] !px-2 lg:!px-3.5 !text-center",
+                  render: (row) => (
+                    <div className="text-left md:text-center font-mono text-xs text-slate-800">
+                      {row.phoneNumber || row.phone || "—"}
+                    </div>
+                  ),
+                },
+                {
+                  key: "source",
+                  header: "Source",
+                  className: "whitespace-nowrap w-[130px] !px-2 lg:!px-3.5 !text-center",
+                  render: (row) => (
+                    <div className="flex md:justify-center justify-start">
+                      <HelpSourceBadge concern={row.concern} />
+                    </div>
+                  ),
                 },
                 {
                   key: "status",
                   header: "Status",
-                  className: "whitespace-nowrap w-[85px] !px-2 lg:!px-3.5",
-                  render: (row) => <HelpStatusBadge status={row.status} />,
+                  className: "whitespace-nowrap w-[90px] !px-2 lg:!px-3.5 !text-center",
+                  render: (row) => (
+                    <div className="flex md:justify-center justify-end">
+                      <HelpStatusBadge status={row.status} />
+                    </div>
+                  ),
                 },
                 {
                   key: "concern",
                   header: "Concern",
-                  className: "text-xs text-slate-700 max-w-[160px] lg:max-w-[200px] !px-2 lg:!px-3.5",
+                  className: "text-xs text-slate-700 max-w-[180px] lg:max-w-[240px] !px-2 lg:!px-3.5 !text-center",
                   render: (row) => {
                     const raw = row.concern || "—";
                     const text =
@@ -322,54 +377,55 @@ export default function HelpRequestsList() {
                         .replace(/^\[(?:Service|Category):\s*[^\]]+\]\s*\n?/i, "")
                         .trim() || raw;
                     return (
-                      <span
-                        className="text-xs text-slate-700 block max-w-[160px] lg:max-w-[200px] truncate"
-                        title={text}
-                      >
-                        {text}
-                      </span>
+                      <div className="flex md:justify-center justify-start">
+                        <span
+                          className="text-xs text-slate-700 block max-w-full md:max-w-[180px] lg:max-w-[240px] line-clamp-2 md:truncate md:text-center text-left"
+                          title={text}
+                        >
+                          {text}
+                        </span>
+                      </div>
                     );
                   },
                 },
                 {
                   key: "createdAt",
                   header: "Received",
-                  className: "whitespace-nowrap text-xs text-slate-500 w-[90px] !px-2 lg:!px-3.5",
-                  render: (row) => formatDate(row.createdAt),
+                  className: "whitespace-nowrap text-xs text-slate-500 w-[95px] !px-2 lg:!px-3.5 !text-center",
+                  render: (row) => (
+                    <div className="text-left md:text-center text-xs text-slate-600">
+                      {formatDate(row.createdAt)}
+                    </div>
+                  ),
                 },
                 {
-                  key: "responded",
-                  header: "Responded",
-                  className: "whitespace-nowrap text-xs w-[120px] !px-2 lg:!px-3.5",
+                  key: "respondedAt",
+                  header: "Resolved Date",
+                  className: "whitespace-nowrap text-xs text-slate-600 w-[105px] !px-2 lg:!px-3.5 !text-center",
                   render: (row) => {
-                    if (!row.respondedAt) {
-                      return <span className="text-slate-400 text-xs">—</span>;
-                    }
-                    const respondedBy = row.respondedByName ?? null;
+                    if (!row.respondedAt) return <div className="text-left md:text-center text-slate-400 text-xs">—</div>;
                     return (
-                      <div className="flex flex-col text-xs leading-tight">
-                        <span className="text-slate-700 whitespace-nowrap font-medium">
-                          {formatDate(row.respondedAt)}
-                        </span>
-                        {respondedBy ? (
-                          <span
-                            className="text-slate-400 text-[11px] truncate max-w-[115px]"
-                            title={respondedBy}
-                          >
-                            by {respondedBy}
-                          </span>
-                        ) : null}
+                      <div className="text-left md:text-center font-medium text-slate-700 whitespace-nowrap text-xs">
+                        {formatDate(row.respondedAt)}
                       </div>
                     );
                   },
                 },
-              ]}
-              actions={(row) => [
                 {
-                  key: "view",
-                  label: "View Request",
-                  icon: "chevron_right",
-                  to: ADMIN_PATHS.help.detail(row.id),
+                  key: "action",
+                  header: "Actions",
+                  className: "whitespace-nowrap w-[130px] !px-2 lg:!px-3.5 !text-center",
+                  render: (row) => (
+                    <div className="flex md:justify-center justify-stretch w-full">
+                      <Link
+                        to={ADMIN_PATHS.help.detail(row.id)}
+                        className="inline-flex w-full md:w-auto items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 md:bg-white px-3 py-2 md:py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 transition"
+                      >
+                        <span>View Details</span>
+                        <Icon name="arrow_forward" className="text-[14px]" />
+                      </Link>
+                    </div>
+                  ),
                 },
               ]}
             />

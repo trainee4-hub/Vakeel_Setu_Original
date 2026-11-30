@@ -81,15 +81,15 @@ export default function RolesList() {
           title="Roles & Permissions"
           description="Manage role definitions and assign granular permissions across all modules."
         />
-        <Link to={ADMIN_PATHS.roles.create}>
-          <Button variant="primary" icon="add">
+        <Link to={ADMIN_PATHS.roles.create} className="w-full sm:w-auto">
+          <Button variant="primary" icon="add" className="w-full sm:w-auto justify-center">
             Create Role
           </Button>
         </Link>
       </div>
 
       {/* Search Input */}
-      <div className="max-w-md">
+      <div className="w-full sm:max-w-md">
         <input
           type="search"
           value={searchTerm}
@@ -98,7 +98,7 @@ export default function RolesList() {
             setPage(1);
           }}
           placeholder="Search roles by name or display title…"
-          className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+          className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-xs [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
 

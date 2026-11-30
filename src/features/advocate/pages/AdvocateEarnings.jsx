@@ -238,48 +238,49 @@ export default function AdvocateEarnings() {
           </div>
         )}
 
-        {/* 5 MODERN STAT CARDS */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5 sm:gap-4">
-          {/* 1. Available to Withdraw */}
+        {/* 5 MODERN STAT CARDS - COMPACT 2-COLUMN ON MOBILE */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 sm:gap-4">
+          {/* 1. Available to Withdraw (Primary Hero Card on Mobile) */}
           <div
             className={`
-              flex flex-col justify-between rounded-[22px] border bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5
+              col-span-2 sm:col-span-1 xl:col-span-1
+              flex flex-col justify-between rounded-2xl sm:rounded-[22px] border bg-white p-3.5 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] sm:shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5
               ${
                 isNegative
                   ? "border-rose-200 ring-1 ring-rose-200/50"
-                  : "border-slate-200/80"
+                  : "border-slate-200/80 bg-gradient-to-br from-white to-amber-50/20"
               }
             `}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">
                 Available to Withdraw
               </span>
               <div
-                className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
+                className={`flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border ${
                   isNegative
                     ? "border-rose-100 bg-rose-50 text-rose-600"
                     : "border-emerald-100 bg-emerald-50 text-emerald-600"
                 }`}
               >
-                <IndianRupee className="h-4 w-4" />
+                <IndianRupee className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-2.5 sm:mt-4">
               <p
-                className={`text-2xl font-black tracking-tight sm:text-[26px] ${
+                className={`text-xl sm:text-2xl font-black tracking-tight sm:text-[26px] ${
                   isNegative ? "text-rose-600" : "text-slate-950"
                 }`}
               >
                 ₹{Number(available).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </p>
               {isNegative ? (
-                <p className="mt-1 text-[11px] font-bold text-rose-600">
+                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-bold text-rose-600 truncate">
                   Will be adjusted from future earnings
                 </p>
               ) : (
-                <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">
                   Min. withdrawal ₹{minWithdrawal.toLocaleString("en-IN")}
                 </p>
               )}
@@ -287,81 +288,81 @@ export default function AdvocateEarnings() {
           </div>
 
           {/* 2. Pending Earnings */}
-          <div className="flex flex-col justify-between rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col justify-between rounded-2xl sm:rounded-[22px] border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] sm:shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">
                 Pending
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-600">
-                <Clock3 className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-amber-100 bg-amber-50 text-amber-600">
+                <Clock3 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-4">
-              <p className="text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
+            <div className="mt-2.5 sm:mt-4">
+              <p className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
                 ₹{Number(summary?.pending ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-400">
-                From confirmed bookings in progress
+              <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">
+                In progress bookings
               </p>
             </div>
           </div>
 
           {/* 3. In Process */}
-          <div className="flex flex-col justify-between rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col justify-between rounded-2xl sm:rounded-[22px] border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] sm:shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">
                 In Process
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-100 bg-sky-50 text-sky-600">
-                <RefreshCw className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-sky-100 bg-sky-50 text-sky-600">
+                <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-4">
-              <p className="text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
+            <div className="mt-2.5 sm:mt-4">
+              <p className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
                 ₹{Number(summary?.inProcess ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-400">
-                Requested or approved, not yet paid
+              <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">
+                Requested / approved
               </p>
             </div>
           </div>
 
           {/* 4. Withdrawn */}
-          <div className="flex flex-col justify-between rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col justify-between rounded-2xl sm:rounded-[22px] border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] sm:shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">
                 Withdrawn
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-100 bg-purple-50 text-purple-600">
-                <CheckCircle2 className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-purple-100 bg-purple-50 text-purple-600">
+                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-4">
-              <p className="text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
+            <div className="mt-2.5 sm:mt-4">
+              <p className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
                 ₹{Number(summary?.withdrawn ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-400">
-                Successfully paid to your bank
+              <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">
+                Disbursed to bank
               </p>
             </div>
           </div>
 
           {/* 5. Total Earned */}
-          <div className="flex flex-col justify-between rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col justify-between rounded-2xl sm:rounded-[22px] border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] sm:shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-all hover:shadow-[0_16px_40px_rgba(15,23,42,0.07)] hover:-translate-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">
                 Total Earned
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
-                <Wallet className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+                <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-4">
-              <p className="text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
+            <div className="mt-2.5 sm:mt-4">
+              <p className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 sm:text-[26px]">
                 ₹{Number(summary?.totalEarned ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-400">
-                All-time consultation fees
+              <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 truncate">
+                All-time fees
               </p>
             </div>
           </div>
@@ -468,8 +469,59 @@ export default function AdvocateEarnings() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80">
-                  <div className="overflow-x-auto">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+                  {/* MOBILE CARDS VIEW (< sm) */}
+                  <div className="block divide-y divide-slate-100 sm:hidden">
+                    {ledger.map((entry) => {
+                      const isCredit = entry.amount > 0;
+                      return (
+                        <div key={entry.id} className="p-4 transition hover:bg-slate-50/60 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                                  isCredit
+                                    ? "border-emerald-100 bg-emerald-50 text-emerald-600"
+                                    : "border-rose-100 bg-rose-50 text-rose-600"
+                                }`}
+                              >
+                                {isCredit ? (
+                                  <ArrowDownLeft className="h-4 w-4" />
+                                ) : (
+                                  <ArrowUpRight className="h-4 w-4" />
+                                )}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-bold text-slate-900">
+                                  {entry.label || entry.type}
+                                </p>
+                                {entry.booking && (
+                                  <p className="truncate text-[11px] text-slate-500">
+                                    Client: <span className="font-semibold text-slate-700">{entry.booking.userName}</span>
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <span className={`shrink-0 font-mono text-xs font-black ${isCredit ? "text-emerald-600" : "text-rose-600"}`}>
+                              {isCredit ? "+" : "-"}
+                              ₹{Math.abs(entry.amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-50 pt-2">
+                            <span className="font-mono">{formatDate(entry.createdAt)}</span>
+                            <span className="inline-block rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-700">
+                              {entry.booking?.bookingId || entry.withdrawalId || "—"}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* DESKTOP & TABLET TABLE (>= sm) */}
+                  <div className="hidden sm:block overflow-x-auto">
                     <table className="w-full text-left text-xs text-slate-600">
                       <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
@@ -535,7 +587,7 @@ export default function AdvocateEarnings() {
 
                   {/* Ledger Pagination */}
                   {ledgerPagination.totalPages > 1 && (
-                    <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/50 p-4 text-xs font-medium text-slate-600">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 p-4 text-xs font-medium text-slate-600">
                       <span>
                         Showing Page {ledgerPagination.page} of {ledgerPagination.totalPages} ({ledgerPagination.total} entries)
                       </span>
@@ -582,8 +634,78 @@ export default function AdvocateEarnings() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80">
-                  <div className="overflow-x-auto">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+                  {/* MOBILE CARDS VIEW (< sm) */}
+                  <div className="block divide-y divide-slate-100 sm:hidden">
+                    {withdrawals.map((item) => {
+                      const st = item.status;
+                      const isPaid = st === "PAID";
+                      const isRejected = st === "REJECTED";
+                      const isApproved = st === "APPROVED";
+                      const isRequested = st === "REQUESTED";
+
+                      return (
+                        <div key={item.id} className="p-4 transition hover:bg-slate-50/60 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-slate-900">
+                              {item.withdrawalId}
+                            </span>
+                            <span
+                              className={`
+                                inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border
+                                ${
+                                  isPaid
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : isApproved
+                                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                                    : isRequested
+                                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                                    : "bg-rose-50 text-rose-700 border-rose-200"
+                                }
+                              `}
+                            >
+                              {st}
+                            </span>
+                          </div>
+
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div>
+                              <p className="text-[11px] font-bold text-slate-800">
+                                {item.bank?.bankName || "Bank Account"}
+                              </p>
+                              <p className="font-mono text-[10px] text-slate-500">
+                                {item.bank?.accountNumberMasked || "—"} • {item.bank?.ifsc || "—"}
+                              </p>
+                            </div>
+
+                            <span className="font-mono text-sm font-black text-slate-950 shrink-0">
+                              ₹{Number(item.amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
+
+                          {isPaid && item.utr && (
+                            <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1 text-[11px] text-emerald-800">
+                              <span className="font-bold">UTR:</span> <span className="font-mono font-semibold">{item.utr}</span>
+                            </div>
+                          )}
+
+                          {isRejected && (
+                            <div className="rounded-lg border border-rose-200 bg-rose-50/60 px-2.5 py-1 text-[11px] text-rose-800">
+                              <span className="font-bold">Reason:</span> {item.rejectionReason || "Criteria not met"}
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-50 pt-2 font-mono">
+                            <span>Requested</span>
+                            <span>{formatDate(item.createdAt)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* DESKTOP & TABLET TABLE (>= sm) */}
+                  <div className="hidden sm:block overflow-x-auto">
                     <table className="w-full text-left text-xs text-slate-600">
                       <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
@@ -674,7 +796,7 @@ export default function AdvocateEarnings() {
 
                   {/* Pagination for Withdrawals */}
                   {withdrawalPagination.totalPages > 1 && (
-                    <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/50 p-4 text-xs font-medium text-slate-600">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 p-4 text-xs font-medium text-slate-600">
                       <span>
                         Showing Page {withdrawalPagination.page} of {withdrawalPagination.totalPages} ({withdrawalPagination.total} requests)
                       </span>

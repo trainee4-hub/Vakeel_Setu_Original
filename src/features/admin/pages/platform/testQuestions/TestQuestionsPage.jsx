@@ -225,7 +225,7 @@ export default function TestQuestionsPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-500 hover:text-slate-950"
+          className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-500 hover:text-slate-950"
         >
           <Plus className="h-4 w-4" />
           <span>Add New Question</span>
@@ -259,7 +259,7 @@ export default function TestQuestionsPage() {
       {/* Filters & Search Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none w-full sm:w-auto">
           {[
             { key: "all", label: "All Questions", count: (counts.active || 0) + (counts.inactive || 0) },
             { key: "active", label: "Active", count: counts.active || 0 },

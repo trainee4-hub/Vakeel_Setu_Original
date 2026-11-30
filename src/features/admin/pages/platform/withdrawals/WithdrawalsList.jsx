@@ -292,7 +292,9 @@ export default function WithdrawalsList() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="space-y-4">
+          {/* Desktop Table View (>= md) */}
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -479,18 +481,146 @@ export default function WithdrawalsList() {
               </tbody>
             </table>
           </div>
-
-          {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className="border-t border-slate-200 p-4">
-              <Pagination
-                page={pagination.page}
-                totalPages={pagination.totalPages}
-                onPageChange={(p) => setPage(p)}
-              />
-            </div>
-          )}
         </div>
+
+        {/* Mobile Card View (< md) */}
+        <div className="space-y-3 md:hidden">
+          {withdrawals.map((item) => {
+            const st = item.status;
+            const isPaid = st === "PAID";
+            const isApproved = st === "APPROVED";
+            const isRequested = st === "REQUESTED";
+
+            return (
+              <div
+                key={item.id}
+                onClick={() => navigate(`/admin/withdrawals/${item.id}`)}
+                className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 transition hover:border-slate-300"
+              >
+                {/* Card Header: ID & Status */}
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div
+                    className="flex items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="font-mono font-bold text-amber-700 text-xs">
+                      {item.withdrawalId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(item.withdrawalId)}
+                      title="Copy ID"
+                      className="text-slate-400 hover:text-slate-700"
+                    >
+                      {copiedId === item.withdrawalId ? (
+                        <FiCheck className="text-emerald-600 text-xs" />
+                      ) : (
+                        <FiCopy className="text-xs" />
+                      )}
+                    </button>
+                  </div>
+                  <span
+                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                      isPaid
+                        ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                        : isApproved
+                        ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20"
+                        : isRequested
+                        ? "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20"
+                        : "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20"
+                    }`}
+                  >
+                    {st}
+                  </span>
+                </div>
+
+                {/* Body Details Grid */}
+                <div className="grid grid-cols-2 gap-x-3.5 gap-y-2.5 text-xs">
+                  <div>
+                    <span className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider block mb-0.5">
+                      Advocate
+                    </span>
+                    <p className="font-semibold text-slate-900 truncate">
+                      {item.advocate?.name || item.advocate?.fullName || "Advocate"}
+                    </p>
+                    <p className="text-[11px] text-slate-500 font-mono">
+                      {item.advocate?.phone || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider block mb-0.5">
+                      Amount
+                    </span>
+                    <p className="font-mono font-bold text-slate-900 text-sm">
+                      ₹{Number(item.amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                  <div className="col-span-2 pt-0.5">
+                    <span className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider block mb-0.5">
+                      Bank Details
+                    </span>
+                    <p className="text-slate-800 font-medium text-xs">
+                      {item.bank?.bankName || item.bankAccount?.bankName || "—"}
+                      {item.bank?.accountNumber ? ` • ${item.bank.accountNumber}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer: Date & Actions */}
+                <div
+                  className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="text-slate-400 font-mono text-[11px]">
+                    {formatDate(item.createdAt)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      to={`/admin/withdrawals/${item.id}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+                    >
+                      Review
+                      <FiExternalLink className="text-[10px]" />
+                    </Link>
+                    {canManage && isRequested && (
+                      <button
+                        type="button"
+                        onClick={() => setApprovingItem(item)}
+                        className="rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition shadow-2xs"
+                      >
+                        Approve
+                      </button>
+                    )}
+                    {canManage && isApproved && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayingItem(item);
+                          setUtrNumber("");
+                        }}
+                        className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition shadow-2xs"
+                      >
+                        Pay (UTR)
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Pagination */}
+        {pagination.totalPages > 1 && (
+          <div className="border-t border-slate-200 p-4">
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={(p) => setPage(p)}
+            />
+          </div>
+        )}
+      </div>
       )}
 
       {/* APPROVE CONFIRMATION MODAL */}

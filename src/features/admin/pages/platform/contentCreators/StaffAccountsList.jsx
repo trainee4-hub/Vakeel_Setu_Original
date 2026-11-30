@@ -248,7 +248,7 @@ export default function StaffAccountsList() {
         />
 
         {canCreate ? (
-          <Button variant="primary" icon="person_add" onClick={handleOpenAdd}>
+          <Button variant="primary" icon="person_add" onClick={handleOpenAdd} className="w-full sm:w-auto justify-center">
             Add Staff Account
           </Button>
         ) : null}

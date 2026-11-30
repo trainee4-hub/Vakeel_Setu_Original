@@ -13,6 +13,7 @@ import {
   requestUserDeletionOtp,
   verifyUserDeletionOtp,
 } from "../../auth";
+import { FeedbackModal } from "../../feedback";
 import { getAuthToken } from "@/utils/auth";
 import { API_BASE_URL } from "@shared/services/apiClient";
 import { getMediumImageUrl } from "@shared/utils/imageUtils";
@@ -39,6 +40,7 @@ import {
   FiMail,
   FiMap,
   FiMapPin,
+  FiMessageSquare,
   FiSettings,
   FiShield,
   FiSliders,
@@ -610,7 +612,11 @@ const UserProfile = () => {
     user: authUser,
     logout,
     authLoading,
+    token,
+    isLoggedIn,
   } = useAuth();
+
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
   const [
     profile,
@@ -1676,6 +1682,13 @@ const handleLanguageChange = (
                   description="Ask legal questions and explore legal information."
                   onClick={() => navigate("/legal-assistant")}
                 />
+
+                <SettingsRow
+                  icon={FiMessageSquare}
+                  title="Share Feedback"
+                  description="Help us improve your experience with feedback & suggestions."
+                  onClick={() => setIsFeedbackOpen(true)}
+                />
               </div>
             </SectionCard>
 
@@ -2396,6 +2409,15 @@ const handleLanguageChange = (
     </div>
   </div>
 )}
+
+      {/* Client Feedback Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        isLoggedIn={Boolean(isLoggedIn || authUser)}
+        user={authUser || profile}
+        token={token}
+      />
     </>
   );
 };

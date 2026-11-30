@@ -464,7 +464,7 @@ function getRowAdvocateInfo(row) {
         />
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+          <div className="overflow-x-auto md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-2xs">
             <ResourceTable
               data={data.items}
               keyField="advocateId"

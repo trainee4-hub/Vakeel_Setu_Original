@@ -454,9 +454,9 @@ export default function AdvocateBookingsList() {
       ) : (
         <div className="space-y-4">
           {/* Responsive Table Container with horizontal scroll on narrow screens */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
-              <table className="hidden w-full min-w-[840px] text-left text-sm md:table">
+              <table className="w-full min-w-[840px] text-left text-sm">
                 <caption className="sr-only">Private Advocate Bookings</caption>
                 <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
                   <tr>
@@ -490,23 +490,45 @@ export default function AdvocateBookingsList() {
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Mobile stacked card view (< 768px) */}
-            <ul className="divide-y divide-slate-100 md:hidden" aria-label="Private Advocate Bookings">
-              {data.items.map((item) => (
-                <li key={item.id || item._id} className="space-y-3 p-4">
-                  <div>{columns[0].render(item)}</div>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
-                    {columns.slice(1).map((column) => (
-                      <div key={column.key} className="min-w-0">
-                        <dt className="text-[11px] font-semibold text-slate-400">{column.header}</dt>
-                        <dd className="mt-0.5 text-slate-700">{column.render(item)}</dd>
+          {/* Mobile Card View (< md) */}
+          <div className="space-y-3 md:hidden" aria-label="Private Advocate Bookings">
+            {data.items.map((item) => {
+              const statusCol = columns.find((c) => c.key === "status");
+              const otherCols = columns.filter((c) => c.key !== "reference" && c.key !== "status");
+
+              return (
+                <div
+                  key={item.id || item._id}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 transition"
+                >
+                  {/* Card Header: Reference & Status */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div className="min-w-0 font-mono text-xs font-bold text-amber-700">
+                      {columns[0].render(item)}
+                    </div>
+                    {statusCol ? (
+                      <div className="shrink-0">{statusCol.render(item)}</div>
+                    ) : null}
+                  </div>
+
+                  {/* Card Body: Details Grid */}
+                  <dl className="grid grid-cols-2 gap-x-3.5 gap-y-3 text-xs">
+                    {otherCols.map((col) => (
+                      <div key={col.key} className="min-w-0 flex flex-col">
+                        <dt className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider mb-0.5">
+                          {col.header}
+                        </dt>
+                        <dd className="text-slate-800 break-words font-medium">
+                          {col.render(item)}
+                        </dd>
                       </div>
                     ))}
                   </dl>
-                </li>
-              ))}
-            </ul>
+                </div>
+              );
+            })}
           </div>
 
           <Pagination

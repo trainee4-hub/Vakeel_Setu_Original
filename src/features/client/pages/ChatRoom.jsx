@@ -204,18 +204,19 @@ const ChatRoom = ({ consultationId, user, onBack }) => {
     }
 
     return (
-        <div className="max-w-4xl mx-auto px-6">
+        <div className="max-w-4xl mx-auto px-3 sm:px-6">
             {/* Chat Header */}
-            <div className="bg-white p-6 rounded-t-3xl border border-b-0 border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
+            <div className="bg-white p-3.5 sm:p-6 rounded-t-3xl border border-b-0 border-slate-200 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <button
                             onClick={onBack}
-                            className="size-10 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-500"
+                            className="size-9 sm:size-10 shrink-0 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-500 cursor-pointer"
+                            aria-label="Back to bookings"
                         >
-                            <span className="material-symbols-outlined">arrow_back</span>
+                            <span className="material-symbols-outlined text-lg sm:text-xl">arrow_back</span>
                         </button>
-                        <div className="size-14 rounded-xl bg-slate-100 overflow-hidden border border-slate-200">
+                        <div className="size-11 sm:size-14 shrink-0 rounded-xl bg-slate-100 overflow-hidden border border-slate-200">
                             {(otherParty?.smallPhotoUrl || otherParty?.mediumPhotoUrl || otherParty?.profileUrl || otherParty?.personalDetails?.profileUrl || otherParty?.avatar?.url) ? (
                                 <img
                                     src={getSmallImageUrl(otherParty?.smallPhotoUrl || otherParty?.mediumPhotoUrl || otherParty?.profileUrl || otherParty?.personalDetails?.profileUrl || otherParty?.avatar?.url) || "/default-avatar.png"}
@@ -232,30 +233,30 @@ const ChatRoom = ({ consultationId, user, onBack }) => {
                                 style={{ display: (otherParty?.smallPhotoUrl || otherParty?.mediumPhotoUrl || otherParty?.profileUrl || otherParty?.personalDetails?.profileUrl || otherParty?.avatar?.url) ? "none" : "flex" }}
                                 className="w-full h-full items-center justify-center"
                             >
-                                <span className="material-symbols-outlined text-slate-500 text-2xl">person</span>
+                                <span className="material-symbols-outlined text-slate-500 text-xl sm:text-2xl">person</span>
                             </div>
                         </div>
-                        <div>
-                            <h2 className="text-xl font-bold text-slate-900">
+                        <div className="min-w-0">
+                            <h2 className="text-base sm:text-xl font-bold text-slate-900 truncate">
                                 {otherParty?.personalDetails?.fullName || otherParty?.fullName || otherParty?.name || 'Unknown'}
                             </h2>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-xs sm:text-sm text-slate-500 truncate">
                                 {otherParty?.professionalCredentials?.practiceAreas?.slice(0,2).map(a => a.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())).join(', ') || (user?.role === 'advocate' ? 'Client' : 'Legal Advisor')}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                        <div className={`px-4 py-2 rounded-xl text-sm font-bold ${isActive
-                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-4 shrink-0 pl-12 sm:pl-0">
+                        <div className={`px-2.5 sm:px-4 py-1 sm:py-2 rounded-xl text-xs sm:text-sm font-bold ${isActive
+                            ? 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30'
+                            : 'bg-slate-500/20 text-slate-600 border border-slate-500/30'
                             }`}>
                             {consultation?.status?.toUpperCase()}
                         </div>
                         {isUserSide && (
-                            <div className="text-right">
-                                <p className="text-xs text-slate-500 uppercase tracking-wider">Messages Left</p>
-                                <p className={`text-2xl font-bold ${messagesRemaining <= 2 ? 'text-red-400' : 'text-amber-400'}`}>
+                            <div className="flex sm:block items-center gap-1.5 sm:gap-0 sm:text-right bg-slate-50 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-xl border border-slate-100 sm:border-0">
+                                <p className="text-[10px] sm:text-xs text-slate-500 uppercase tracking-wider">Messages Left:</p>
+                                <p className={`text-sm sm:text-2xl font-black ${messagesRemaining <= 2 ? 'text-red-500' : 'text-amber-500'}`}>
                                     {messagesRemaining}
                                 </p>
                             </div>

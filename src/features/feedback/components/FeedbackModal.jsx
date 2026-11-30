@@ -90,7 +90,7 @@ export default function FeedbackModal({
     try {
       await submitFeedback({
         description: trimmed,
-        role: user?.role,
+        role: isAdvocate ? "advocate" : (user?.role || "user"),
         token,
       });
       setIsSuccess(true);
@@ -122,13 +122,17 @@ export default function FeedbackModal({
     });
   };
 
+  const roleUpper = String(
+    user?.role || user?.accountType || user?.type || ""
+  ).toUpperCase();
+  const isAdvocate = roleUpper === "ADVOCATE" || roleUpper === "LAWYER";
+
   const userName =
     user?.name ||
     user?.fullName ||
-    (user?.role?.toUpperCase() === "ADVOCATE" ? "Advocate" : "User");
+    (isAdvocate ? "Advocate" : "User");
 
-  const userPhone = user?.phone || user?.phoneNumber || "";
-  const isAdvocate = user?.role?.toUpperCase() === "ADVOCATE";
+  const userPhone = user?.phone || user?.phoneNumber || user?.mobile || "";
 
   return (
     <div
@@ -337,10 +341,12 @@ export default function FeedbackModal({
                   id="feedback-modal-title"
                   className="text-lg font-bold text-white"
                 >
-                  Feedback to Improve Us
+                  {isAdvocate ? "Advocate Feedback & Suggestions" : "Feedback to Improve Us"}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Share your thoughts, suggestions, or report platform issues.
+                  {isAdvocate
+                    ? "Have an idea or suggestion? Help us make the advocate experience better."
+                    : "Share your thoughts, suggestions, or report platform issues."}
                 </p>
               </div>
             </div>

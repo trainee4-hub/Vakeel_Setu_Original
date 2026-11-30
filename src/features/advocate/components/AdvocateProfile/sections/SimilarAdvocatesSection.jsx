@@ -25,7 +25,7 @@ export default function SimilarAdvocatesSection({
   return (
     <div
       id="similar"
-      className="mt-6 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 scroll-mt-16 min-w-0 overflow-hidden"
+      className="mt-6 bg-white p-4 sm:p-8 rounded-2xl border border-slate-200 scroll-mt-16 min-w-0 overflow-hidden"
     >
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
         <div>

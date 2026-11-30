@@ -2,6 +2,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 
 import {
@@ -51,8 +52,10 @@ const USER_ROLES = [
 ];
 
 const AppRoutes = () => {
+  const location = useLocation();
+
   return (
-    <ErrorBoundary fallbackUrl="/" fallbackLabel="Go to Homepage">
+    <ErrorBoundary key={location.pathname} location={location} fallbackUrl="/" fallbackLabel="Go to Homepage">
       <Routes>
       {/* ================= HOME ================= */}
 

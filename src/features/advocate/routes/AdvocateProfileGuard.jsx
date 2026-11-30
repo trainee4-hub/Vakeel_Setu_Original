@@ -71,7 +71,7 @@ export default function AdvocateGuard({
   }
 
   if (requirement === "incomplete" && complete) {
-    return <Navigate to="/advocate/dashboard" replace />;
+    return <Navigate to="/advocate/profile/edit" replace />;
   }
 
   return children;
