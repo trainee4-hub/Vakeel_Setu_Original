@@ -16,7 +16,7 @@ import {
 
 import { FaHeadset } from "react-icons/fa";
 
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth";
 
@@ -1094,88 +1094,99 @@ const FloatingConsultant = () => {
                   )}
 
                   {/* =================================================
-                      NON-REFUNDABLE AGREEMENT
+                      NON-REFUNDABLE AGREEMENT + BOOK / PAY CARD
                   ================================================== */}
 
-                  <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 space-y-1.5">
-                    <p className="text-[11px] leading-4 text-slate-500">
-                      Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
-                    </p>
-                    <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm space-y-3">
+                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2">
+                      <p className="text-[11px] leading-4 text-slate-600">
+                        <span className="font-bold text-amber-800">Note:</span>{" "}
+                        Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
+                      </p>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
                       <input
+                        id="floating-consultant-non-refundable"
                         type="checkbox"
                         checked={isNonRefundableAgreed}
                         onChange={(e) => setIsNonRefundableAgreed(e.target.checked)}
                         className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-amber-500 focus:ring-amber-500 cursor-pointer"
                       />
-                      <span className="text-xs leading-4 font-medium text-slate-700">
-                        I agree to the terms of service and understand that the consultation fee is non-refundable once the booking is confirmed.
-                      </span>
-                    </label>
-                  </div>
+                      <label
+                        htmlFor="floating-consultant-non-refundable"
+                        className="text-xs leading-4 font-medium text-slate-700 cursor-pointer select-none"
+                      >
+                        I agree to the{" "}
+                        <Link
+                          to="/terms"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="underline font-semibold text-amber-700 hover:text-amber-800"
+                        >
+                          terms of service
+                        </Link>{" "}
+                        and understand that the consultation fee is non-refundable once the booking is confirmed.
+                      </label>
+                    </div>
 
-                  {/* =================================================
-                      BOOK / PAY BUTTON
-                  ================================================== */}
+                    <button
+                      type="submit"
+                      disabled={(paymentsEnabled ? isPayDisabled : loading) || !isNonRefundableAgreed}
+                      className="
+                        flex
+                        min-h-[48px]
+                        w-full
+                        items-center
+                        justify-center
+                        gap-2
+                        rounded-xl
+                        bg-slate-950
+                        px-5
+                        text-sm
+                        font-black
+                        text-white
+                        transition
 
-                  <button
-                    type="submit"
-                    disabled={(paymentsEnabled ? isPayDisabled : loading) || !isNonRefundableAgreed}
-                    className="
-                      mt-4
-                      flex
-                      min-h-[48px]
-                      w-full
-                      items-center
-                      justify-center
-                      gap-2
-                      rounded-xl
-                      bg-slate-950
-                      px-5
-                      text-sm
-                      font-black
-                      text-white
-                      transition
+                        hover:bg-amber-500
 
-                      hover:bg-amber-500
-
-                      disabled:cursor-not-allowed
-                      disabled:bg-slate-300
-                    "
-                  >
-                    {paymentsEnabled ? (
-                      paymentState === PAYMENT_STATES.STARTING ? (
-                        "Initiating payment..."
-                      ) : paymentState === PAYMENT_STATES.POPUP_OPEN ? (
-                        "Payment in progress..."
-                      ) : !isLoggedIn ? (
-                        "Login to Pay"
+                        disabled:cursor-not-allowed
+                        disabled:bg-slate-300
+                      "
+                    >
+                      {paymentsEnabled ? (
+                        paymentState === PAYMENT_STATES.STARTING ? (
+                          "Initiating payment..."
+                        ) : paymentState === PAYMENT_STATES.POPUP_OPEN ? (
+                          "Payment in progress..."
+                        ) : !isLoggedIn ? (
+                          "Login to Pay"
+                        ) : (
+                          `Pay ₹${selectedPackage.price}`
+                        )
+                      ) : loading ? (
+                        "Submitting..."
+                      ) : isLoggedIn ? (
+                        "Book Consultation"
                       ) : (
-                        `Pay ₹${selectedPackage.price}`
-                      )
-                    ) : loading ? (
-                      "Submitting..."
-                    ) : isLoggedIn ? (
-                      "Book Consultation"
-                    ) : (
-                      "Login to Book Consultation"
-                    )}
-
-                    {!loading &&
-                      (!paymentsEnabled ||
-                        paymentState === PAYMENT_STATES.IDLE) && (
-                        <FiChevronRight className="text-[18px]" />
+                        "Login to Book Consultation"
                       )}
-                  </button>
 
-                  {/* Small note */}
+                      {!loading &&
+                        (!paymentsEnabled ||
+                          paymentState === PAYMENT_STATES.IDLE) && (
+                          <FiChevronRight className="text-[18px]" />
+                        )}
+                    </button>
 
-                  <p className="mt-2.5 text-center text-[9px] leading-4 text-slate-400">
-                    Pricing is securely
-                    verified by the server
-                    according to the selected
-                    consultation package.
-                  </p>
+                    <p className="text-center text-[9px] leading-4 text-slate-400">
+                      Pricing is securely
+                      verified by the server
+                      according to the selected
+                      consultation package.
+                    </p>
+                  </div>
                 </form>
               </>
             )}

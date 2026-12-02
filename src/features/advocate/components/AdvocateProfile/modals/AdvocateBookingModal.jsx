@@ -16,7 +16,7 @@ import {
   FiChevronRight,
   FiCheck,
 } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   getAdvocateBusySlots,
   getAdvocateBookingQuote,
@@ -1698,62 +1698,80 @@ export default function AdvocateBookingModal({
             REGION 3: FIXED FOOTER (Pinned to bottom, Pay button always visible)
         ────────────────────────────────────────────────────────────── */}
         {!isOutcomeState && (
-          <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 bg-white shrink-0 space-y-2.5 shadow-xs">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 space-y-1.5">
-              <p className="text-[11px] leading-4 text-slate-500">
-                Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
-              </p>
-              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 bg-slate-50/70 shrink-0">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm space-y-3">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2">
+                <p className="text-[11px] leading-4 text-slate-600">
+                  <span className="font-bold text-amber-800">Note:</span>{" "}
+                  Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
+                </p>
+              </div>
+
+              <div className="flex items-start gap-2.5">
                 <input
+                  id="booking-modal-non-refundable"
                   type="checkbox"
                   checked={isNonRefundableAgreed}
                   onChange={(e) => setIsNonRefundableAgreed(e.target.checked)}
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-amber-500 focus:ring-amber-500 cursor-pointer"
                 />
-                <span className="text-xs leading-4 font-medium text-slate-700">
-                  I agree to the terms of service and understand that the consultation fee is non-refundable once the booking is confirmed.
+                <label
+                  htmlFor="booking-modal-non-refundable"
+                  className="text-xs leading-4 font-medium text-slate-700 cursor-pointer select-none"
+                >
+                  I agree to the{" "}
+                  <Link
+                    to="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="underline font-semibold text-amber-700 hover:text-amber-800"
+                  >
+                    terms of service
+                  </Link>{" "}
+                  and understand that the consultation fee is non-refundable once the booking is confirmed.
+                </label>
+              </div>
+
+              <button
+                type="button"
+                id="pay-advocate-booking-btn"
+                disabled={isPayDisabled}
+                onClick={() =>
+                  startPayment(
+                    {
+                      title: `Consultation with ${advocateName}`,
+                      duration: durationMinutes,
+                    },
+                    {
+                      phoneNumber: currentUser?.phone || "",
+                      email: currentUser?.email || "",
+                    }
+                  )
+                }
+                className={`w-full py-3.5 sm:py-4 px-6 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition-all ${
+                  isPayDisabled
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                    : "bg-amber-500 hover:bg-amber-600 text-white active:scale-[0.99] cursor-pointer"
+                }`}
+              >
+                <FiLock className="w-4 h-4" />
+                <span>
+                  {isSubmitting
+                    ? "Opening Payment Window..."
+                    : !selectedDate
+                    ? `Select a date to Pay ₹${formatRupees(totalPayable)}`
+                    : !selectedSlot
+                    ? `Select a time slot to Pay ₹${formatRupees(totalPayable)}`
+                    : `Pay ₹${formatRupees(totalPayable)}`}
                 </span>
-              </label>
+              </button>
+
+              <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5">
+                <FiShield className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>100% Secure 256-bit encrypted transaction via Razorpay</span>
+              </p>
             </div>
-
-            <button
-              type="button"
-              id="pay-advocate-booking-btn"
-              disabled={isPayDisabled}
-              onClick={() =>
-                startPayment(
-                  {
-                    title: `Consultation with ${advocateName}`,
-                    duration: durationMinutes,
-                  },
-                  {
-                    phoneNumber: currentUser?.phone || "",
-                    email: currentUser?.email || "",
-                  }
-                )
-              }
-              className={`w-full py-3.5 sm:py-4 px-6 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition-all ${
-                isPayDisabled
-                  ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
-                  : "bg-amber-500 hover:bg-amber-600 text-white active:scale-[0.99] cursor-pointer"
-              }`}
-            >
-              <FiLock className="w-4 h-4" />
-              <span>
-                {isSubmitting
-                  ? "Opening Payment Window..."
-                  : !selectedDate
-                  ? `Select a date to Pay ₹${formatRupees(totalPayable)}`
-                  : !selectedSlot
-                  ? `Select a time slot to Pay ₹${formatRupees(totalPayable)}`
-                  : `Pay ₹${formatRupees(totalPayable)}`}
-              </span>
-            </button>
-
-            <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5">
-              <FiShield className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>100% Secure 256-bit encrypted transaction via Razorpay</span>
-            </p>
           </div>
         )}
       </div>
