@@ -23,6 +23,11 @@ import {
   AdvocateAccountSettings,
   AdvocateEarnings,
 } from "../index";
+import {
+  MyHelpRequestsPage,
+  MyHelpRequestDetailPage,
+  AdvocateNewHelpRequestPage,
+} from "../../helpRequests";
 
 const ADVOCATE_ROLES = [
   "advocate",
@@ -185,6 +190,33 @@ export default function AdvocateRoutes() {
             <Route
               path="account-settings"
               element={<AdvocateAccountSettings />}
+            />
+
+            {/* HELP REQUESTS */}
+
+            <Route
+              path="help-requests"
+              element={
+                <MyHelpRequestsPage
+                  basePath="/advocate/help-requests"
+                  embedded
+                />
+              }
+            />
+
+            <Route
+              path="help-requests/new"
+              element={<AdvocateNewHelpRequestPage />}
+            />
+
+            <Route
+              path="help-requests/:referenceId"
+              element={
+                <MyHelpRequestDetailPage
+                  basePath="/advocate/help-requests"
+                  embedded
+                />
+              }
             />
           </Route>
         </Route>

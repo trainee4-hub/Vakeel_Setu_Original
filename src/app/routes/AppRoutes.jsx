@@ -30,6 +30,7 @@ import {
   AdvocateRoutes,
 } from "../../features/advocate";
 import { Help, NotFoundPage, TermsPage, PrivacyPolicyPage } from "../../features/marketing";
+import { MyHelpRequestsPage, MyHelpRequestDetailPage } from "../../features/helpRequests";
 import ErrorBoundary from "@shared/components/feedback/ErrorBoundary";
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -287,6 +288,30 @@ const AppRoutes = () => {
       <Route
         path="/help"
         element={<Help />}
+      />
+
+      <Route
+        path="/help-requests"
+        element={
+          <ProtectedRoute
+            allowedRoles={USER_ROLES}
+            fallbackPath="/dashboard"
+          >
+            <MyHelpRequestsPage basePath="/help-requests" />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/help-requests/:referenceId"
+        element={
+          <ProtectedRoute
+            allowedRoles={USER_ROLES}
+            fallbackPath="/dashboard"
+          >
+            <MyHelpRequestDetailPage basePath="/help-requests" />
+          </ProtectedRoute>
+        }
       />
 
       <Route

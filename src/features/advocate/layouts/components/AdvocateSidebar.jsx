@@ -2,6 +2,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Crown,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   MessageSquare,
@@ -127,6 +128,11 @@ export default function AdvocateSidebar({
       label: "Account Settings",
       path: "/advocate/account-settings",
       Icon: Settings,
+    },
+    {
+      label: "My Help Requests",
+      path: "/advocate/help-requests",
+      Icon: HelpCircle,
     },
   ];
 

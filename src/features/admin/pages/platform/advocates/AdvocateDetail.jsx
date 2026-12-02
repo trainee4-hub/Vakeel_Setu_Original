@@ -21,6 +21,7 @@ import {
 import { ADMIN_PATHS, daysUntil, formatDate, formatDateTime } from "../../../utils/adminUtils";
 import AdvocateProfileEditDrawer from "./AdvocateProfileEditDrawer";
 import OfficeLocationPicker from "@/features/advocate/components/office/OfficeLocationPicker";
+import AdvocateDocumentsSection from "@/features/advocate/components/documents/AdvocateDocumentsSection";
 import { AdvocateTestDetailCard } from "../../../components/advocate/AdvocateTestStatusBadge";
 import { getMediumImageUrl } from "@shared/utils/imageUtils";
 
@@ -71,6 +72,18 @@ export default function AdvocateDetail() {
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  const refreshDocuments = useCallback(async () => {
+    try {
+      const data = await getAdvocate(id);
+      if (data) {
+        setAdvocate(data);
+      }
+      return data?.documents || null;
+    } catch {
+      return null;
+    }
+  }, [id]);
 
   const approvalStatus = (advocate?.approvalStatus || "PENDING").toUpperCase();
   const accountStatus = (advocate?.accountStatus || advocate?.status || "ACTIVE").toUpperCase();
@@ -719,6 +732,19 @@ export default function AdvocateDetail() {
               </div>
             </dl>
           </Card>
+
+          {/* Advocate Verification Documents */}
+          {(has(ADMIN_PERMISSIONS.ADVOCATES_VIEW) || has("*")) && (
+            <Card className="p-4 sm:p-6">
+              <AdvocateDocumentsSection
+                documents={advocate.documents || null}
+                onRefreshDocuments={refreshDocuments}
+                readOnly
+                title="Documents"
+                subtitle="Bar Council ID card and Enrollment certificate photos submitted by the advocate (click to enlarge)."
+              />
+            </Card>
+          )}
 
           <Card className="p-4 sm:p-6">
             <h3 className="text-base font-semibold text-slate-900">Bio & Summary</h3>

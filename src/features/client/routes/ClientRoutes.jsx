@@ -11,6 +11,7 @@ import {
   MessageConsultations,
   ChatRoom,
 } from "../index";
+import { MyHelpRequestsPage, MyHelpRequestDetailPage } from "../../helpRequests";
 
 export const USER_ROLES = ["user", "client", "citizen"];
 
@@ -35,6 +36,8 @@ export default function ClientRoutes() {
         <Route path="payments" element={<MyPayments />} />
         <Route path="messages" element={<MessageConsultations />} />
         <Route path="chat/:id" element={<ChatRoom />} />
+        <Route path="help-requests" element={<MyHelpRequestsPage basePath="/client/help-requests" />} />
+        <Route path="help-requests/:referenceId" element={<MyHelpRequestDetailPage basePath="/client/help-requests" />} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="bookings" replace />} />

@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   FiAlertCircle,
   FiArrowRight,
+  FiCheck,
   FiCheckCircle,
+  FiCopy,
   FiFileText,
   FiLock,
   FiMail,
@@ -16,15 +19,51 @@ import {
   MdOutlineVerifiedUser,
 } from "react-icons/md";
 
-import { API_BASE_URL } from "@shared/services/apiClient";
+import { useAuth } from "@features/auth";
+import { apiRequest } from "@shared/services/apiClient";
+import { buildAuthRedirectUrl } from "@/utils/redirectUtils";
 
 const HelpForm = ({ className = "" }) => {
+  const location = useLocation();
+  const { isLoggedIn, token, user } = useAuth();
+  const normalizedRole = String(user?.role || user?.accountType || "").toLowerCase();
+  const isAdvocate = normalizedRole === "advocate" || normalizedRole === "lawyer";
+  const myRequestsTarget = isLoggedIn
+    ? isAdvocate
+      ? "/advocate/help-requests"
+      : "/help-requests"
+    : buildAuthRedirectUrl("/login", "/help-requests");
+
+  const getPrefilledFields = () => {
+    if (!isLoggedIn || !user) {
+      return { name: "", email: "", phone: "" };
+    }
+    const rawPhone = String(user?.phone || user?.phoneNumber || user?.mobile || "").replace(/\D/g, "");
+    const cleanPhone = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
+    return {
+      name: String(user?.name || user?.fullName || "").trim(),
+      email: String(user?.email || "").trim(),
+      phone: cleanPhone,
+    };
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     concern: "",
   });
+
+  useEffect(() => {
+    if (!isLoggedIn || !user) return;
+    const prefilled = getPrefilledFields();
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || prefilled.name,
+      email: prev.email || prefilled.email,
+      phone: prev.phone || prefilled.phone,
+    }));
+  }, [isLoggedIn, user]);
 
   const [errors, setErrors] = useState({
     phone: "",
@@ -127,34 +166,22 @@ const HelpForm = ({ className = "" }) => {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/help`, {
+      const data = await apiRequest("/help", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+        token: token || undefined,
+        body: {
           name: formData.name.trim(),
           email: formData.email.trim().toLowerCase(),
           phoneNumber: cleanPhone,
           concern: formData.concern.trim(),
-        }),
+        },
       });
-
-      const data = await response.json();
-
-      if (!response.ok || data?.success === false) {
-        throw new Error(
-          data?.message || "Unable to submit your help request.",
-        );
-      }
 
       setReferenceId(data?.referenceId || "");
       setIsSubmitted(true);
 
       setFormData({
-        name: "",
-        email: "",
-        phone: "",
+        ...getPrefilledFields(),
         concern: "",
       });
       setErrors({
@@ -181,6 +208,10 @@ const HelpForm = ({ className = "" }) => {
     setIsSubmitted(false);
     setReferenceId("");
     setErrors({ phone: "", concern: "" });
+    setFormData({
+      ...getPrefilledFields(),
+      concern: "",
+    });
   };
 
   return (
@@ -392,6 +423,7 @@ const HelpForm = ({ className = "" }) => {
                 <SuccessState
                   onNewRequest={handleNewRequest}
                   referenceId={referenceId}
+                  myRequestsTarget={myRequestsTarget}
                 />
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -434,6 +466,22 @@ const HelpForm = ({ className = "" }) => {
                       text="Expert Assistance"
                     />
                   </div>
+
+                  {/* Guest-only Login Hint */}
+                  {!isLoggedIn && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-slate-700">
+                      <span>
+                        Already have an account?{" "}
+                        <Link
+                          to={buildAuthRedirectUrl("/login", location.pathname + location.search)}
+                          className="font-bold text-amber-700 underline underline-offset-2 hover:text-amber-800"
+                        >
+                          Login
+                        </Link>{" "}
+                        to auto-fill your details &amp; track requests.
+                      </span>
+                    </div>
+                  )}
 
                   {/* Name + Phone */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -794,7 +842,20 @@ const TrustItem = ({ icon, text }) => {
    SUCCESS STATE
 ============================================================ */
 
-const SuccessState = ({ onNewRequest, referenceId }) => {
+const SuccessState = ({ onNewRequest, referenceId, myRequestsTarget }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyRef = async () => {
+    if (!referenceId) return;
+    try {
+      await navigator.clipboard.writeText(referenceId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API may fail in restricted contexts
+    }
+  };
+
   return (
     <div className="py-8 flex flex-col items-center justify-center text-center">
       <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-4">
@@ -823,43 +884,85 @@ const SuccessState = ({ onNewRequest, referenceId }) => {
             Reference ID
           </p>
 
-          <p className="mt-1 text-sm font-extrabold text-slate-900">
-            {referenceId}
-          </p>
+          <div className="mt-1.5 flex items-center justify-center gap-2">
+            <p className="font-mono text-sm font-extrabold text-slate-900">
+              {referenceId}
+            </p>
+            <button
+              type="button"
+              onClick={handleCopyRef}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 shadow-2xs transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <FiCheck className="text-emerald-600" />
+                  <span className="text-emerald-600">Copied</span>
+                </>
+              ) : (
+                <>
+                  <FiCopy />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
 
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1.5 text-[11px] text-slate-400">
             Keep this reference ID to check the status of your request.
           </p>
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onNewRequest}
-        className="
-          mt-5
-          inline-flex
-          items-center
-          gap-2
-          rounded-xl
-          border
-          border-slate-200
-          bg-white
-          px-5
-          py-2.5
-          text-sm
-          font-bold
-          text-slate-700
-          shadow-sm
-          transition-all
-          hover:border-amber-300
-          hover:bg-amber-50
-          hover:text-amber-700
-        "
-      >
-        <FiPlus className="text-base" aria-hidden="true" />
-        Submit another request
-      </button>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          to={myRequestsTarget || "/help-requests"}
+          className="
+            inline-flex
+            items-center
+            gap-2
+            rounded-xl
+            bg-amber-500
+            px-5
+            py-2.5
+            text-sm
+            font-bold
+            text-white
+            shadow-sm
+            transition-all
+            hover:bg-amber-600
+          "
+        >
+          <span>View in My Help Requests</span>
+          <FiArrowRight className="text-base" aria-hidden="true" />
+        </Link>
+
+        <button
+          type="button"
+          onClick={onNewRequest}
+          className="
+            inline-flex
+            items-center
+            gap-2
+            rounded-xl
+            border
+            border-slate-200
+            bg-white
+            px-5
+            py-2.5
+            text-sm
+            font-bold
+            text-slate-700
+            shadow-sm
+            transition-all
+            hover:border-amber-300
+            hover:bg-amber-50
+            hover:text-amber-700
+          "
+        >
+          <FiPlus className="text-base" aria-hidden="true" />
+          Submit another request
+        </button>
+      </div>
     </div>
   );
 };

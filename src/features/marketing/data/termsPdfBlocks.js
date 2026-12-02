@@ -229,31 +229,27 @@ export const termsPdfBlocks = [
   },
   {
     "type": "paragraph",
-    "text": "Cancellation Policy In the event of cancellation of any paid consultation for which payment has been successfully made and a confirmation number has been generated, and the consultation has not been concluded due to any avoidable / unavoidable reason(s) we must be notified of the same in writing by an email at info@vakeelsetu."
+    "text": "Users may book a consultation with a lawyer through the Platform by selecting the available date, time slot and consultation mode. The consultation booking shall be confirmed only upon successful payment of the applicable consultation fee."
   },
   {
     "type": "paragraph",
-    "text": "Cancellation charges will be effective from the date we receive your email. Cancellation can be requested no later than 24 hours before final delivery time / appointment time. Our customer service team will contact you within 7 business days and in case where the lawyer has not delivered the booked consultation, we will return your money within 15 business days from the day the request for cancellation was received."
+    "text": "Non-Refundable Consultation Fee : Once a consultation booking is confirmed, the consultation fee shall ordinarily be non-refundable in the event of cancellation, non-attendance or failure of the User to join the scheduled consultation within the prescribed time, subject to applicable law and the exceptions stated herein."
   },
   {
     "type": "paragraph",
-    "text": "Please note that there will be a nominal deduction (10%) in the amount refunded, payable towards online payment processing. The refund will be processed directly in your bank / credit card account that was used to make the payment."
+    "text": "Cancellation and Rescheduling : The User may request cancellation or rescheduling of a consultation in accordance with the cancellation and rescheduling policy displayed on the Platform at the time of booking. Any cancellation charges shall be reasonable and proportionate and shall be applied in accordance with applicable law."
   },
   {
     "type": "paragraph",
-    "text": "Refund policy in the event your request for consultation is accepted but post-payment due to unexpected and extenuating circumstances, your request for consultation is rejected or cancelled; you will be given an option of opting for another request for consultation or will be offered a complete refund, if you so desire. The refund will be credited to your account within 15 working days."
+    "text": "Failure by Lawyer or Platform : In the event that the assigned Lawyer cancels the consultation, fails to attend, or the consultation cannot be conducted due to a technical failure attributable to the Platform, the User shall be entitled to rescheduling or a refund of the consultation fee, as applicable."
   },
   {
     "type": "paragraph",
-    "text": "It is mandatory for the users to maintain unique transaction ID numbers, which would be provided at the time of placing a request. This number would be required to address any problems, if any."
+    "text": "Refund Processing : Where a refund is approved or required under applicable law, the same shall be processed within the prescribed or reasonable period through the original payment method or another permitted payment method."
   },
   {
     "type": "paragraph",
-    "text": "In the majority of cases, there is no other situation under which Vakeel Setu will provide a refund, except for the condition expressly mentioned above under refund policy. In exceptional circumstances, the Vakeel Setu team will work with you to reach a mutually acceptable solution."
-  },
-  {
-    "type": "paragraph",
-    "text": "No refund in any case whatsoever can be claimed from Vakeel Setu for the amount paid to the lawyer directly by the user."
+    "text": "User Acknowledgement : By proceeding with the payment, the User acknowledges that they have read and accepted the Consultation Booking, Cancellation and Refund Policy displayed on the Platform."
   },
   {
     "type": "section",

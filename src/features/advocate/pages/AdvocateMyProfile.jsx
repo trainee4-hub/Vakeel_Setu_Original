@@ -42,6 +42,7 @@ import {
 import OfficeLocationPicker from "../components/office/OfficeLocationPicker";
 import AdvocateCredentialsCard from "../components/AdvocateProfile/sidebar/AdvocateCredentialsCard";
 import AdvocateTestNoticeModal from "../components/AdvocateProfile/modals/AdvocateTestNoticeModal";
+import AdvocateDocumentsSection from "../components/documents/AdvocateDocumentsSection";
 import { getMediumImageUrl } from "@shared/utils/imageUtils";
 
 /* =========================================================================
@@ -585,10 +586,14 @@ export default function AdvocateMyProfile() {
           const officeMapUrl =
             office?.officeMapUrl || raw.officeMapUrl || null;
 
+          const documents =
+            response.documents ?? raw.documents ?? null;
+
           setAdvocate({
             ...raw,
             office,
             profileChange,
+            documents,
             officeAddress,
             pincode,
             city,
@@ -599,6 +604,7 @@ export default function AdvocateMyProfile() {
             officeLongitude,
             officeMapUrl,
           });
+          return documents;
         } catch (
         requestError
         ) {
@@ -1596,6 +1602,21 @@ export default function AdvocateMyProfile() {
                     />
                   )}
                 </div>
+              </section>
+
+              {/* DOCUMENTS */}
+
+              <section className="rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-6">
+                <AdvocateDocumentsSection
+                  documents={advocate?.documents || null}
+                  onDocumentsUpdated={(nextDocs) =>
+                    setAdvocate((prev) =>
+                      prev ? { ...prev, documents: nextDocs } : prev,
+                    )
+                  }
+                  onRefreshDocuments={() => fetchProfile({ silent: true })}
+                  subtitle="Bar Council ID card and Enrollment certificate photos on record."
+                />
               </section>
 
               {/* ABOUT */}

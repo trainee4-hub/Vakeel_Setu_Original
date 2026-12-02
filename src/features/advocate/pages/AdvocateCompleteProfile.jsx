@@ -16,6 +16,7 @@ import {
   validateAdvocatePhoto,
 } from "../index";
 import { advocateProfileApi } from "../services/advocateProfileApi";
+import AdvocateDocumentsSection from "../components/documents/AdvocateDocumentsSection";
 import AdvocateTestNoticeModal from "../components/AdvocateProfile/modals/AdvocateTestNoticeModal";
 import { getMediumImageUrl } from "@shared/utils/imageUtils";
 
@@ -382,10 +383,36 @@ export default function AdvocateCompleteProfile() {
   // Approval Status & Qualification Test Modal
   const [approvalStatus, setApprovalStatus] = useState("NOT_SUBMITTED");
   const [testNoticeData, setTestNoticeData] = useState(null);
+  const [documents, setDocuments] = useState(user?.documents || null);
+  const [missingDocFields, setMissingDocFields] = useState([]);
+  const documentsSectionRef = useRef(null);
+
+  const refreshDocuments = useCallback(async () => {
+    try {
+      const res = await advocateProfileApi.getProfile();
+      const freshDocs = res?.documents || res?.advocate?.documents || null;
+      if (freshDocs) {
+        setDocuments(freshDocs);
+      }
+      return freshDocs;
+    } catch {
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     (async () => {
+      try {
+        const res = await advocateProfileApi.getProfile();
+        const freshDocs = res?.documents || res?.advocate?.documents || null;
+        if (active && freshDocs) {
+          setDocuments(freshDocs);
+        }
+      } catch {
+        // Fallback
+      }
+
       try {
         const res = await apiRequest("/advocate/profile/approval-status");
         if (active && res?.status) {
@@ -613,8 +640,18 @@ export default function AdvocateCompleteProfile() {
           }
         } catch (submitErr) {
           console.error("SUBMIT FOR APPROVAL ERROR:", submitErr);
-          const missing = Array.isArray(submitErr?.data?.missingFields) && submitErr.data.missingFields.length > 0
-            ? ` (Missing: ${submitErr.data.missingFields.join(", ")})`
+          const serverMissing = Array.isArray(submitErr?.data?.missingFields)
+            ? submitErr.data.missingFields
+            : [];
+          const docMissing = serverMissing.filter(
+            (f) => f === "barCouncilIdCard" || f === "enrollmentCertificate",
+          );
+          if (docMissing.length > 0) {
+            setMissingDocFields(docMissing);
+            documentsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          const missing = serverMissing.length > 0
+            ? ` (Missing: ${serverMissing.join(", ")})`
             : "";
           setSubmitError(
             (submitErr?.data?.message || submitErr?.message || "Failed to submit profile for approval.") + missing,
@@ -685,8 +722,18 @@ export default function AdvocateCompleteProfile() {
           }
         } catch (submitErr) {
           console.error("SUBMIT FOR APPROVAL ERROR:", submitErr);
-          const missing = Array.isArray(submitErr?.data?.missingFields) && submitErr.data.missingFields.length > 0
-            ? ` (Missing: ${submitErr.data.missingFields.join(", ")})`
+          const serverMissing = Array.isArray(submitErr?.data?.missingFields)
+            ? submitErr.data.missingFields
+            : [];
+          const docMissing = serverMissing.filter(
+            (f) => f === "barCouncilIdCard" || f === "enrollmentCertificate",
+          );
+          if (docMissing.length > 0) {
+            setMissingDocFields(docMissing);
+            documentsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          const missing = serverMissing.length > 0
+            ? ` (Missing: ${serverMissing.join(", ")})`
             : "";
           setSubmitError(
             (submitErr?.data?.message || submitErr?.message || "Failed to submit profile for approval.") + missing,
@@ -1433,6 +1480,27 @@ export default function AdvocateCompleteProfile() {
               </Field>
             </div>
           </Card>
+
+          {/* =============================================================
+              DOCUMENTS
+          ============================================================= */}
+
+          <div
+            ref={documentsSectionRef}
+            className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8"
+          >
+            <AdvocateDocumentsSection
+              documents={documents}
+              onDocumentsUpdated={(nextDocs) => {
+                setDocuments(nextDocs);
+                setMissingDocFields((prev) =>
+                  prev.filter((f) => !nextDocs?.[f]?.uploaded),
+                );
+              }}
+              onRefreshDocuments={refreshDocuments}
+              missingFields={missingDocFields}
+            />
+          </div>
 
           {/* =============================================================
               SUBMIT

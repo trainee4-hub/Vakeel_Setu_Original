@@ -426,6 +426,26 @@ export default function AdvocatesList() {
                         },
                       },
                       {
+                        key: "documentsUploaded",
+                        header: "Documents",
+                        className: "whitespace-nowrap",
+                        render: (row) => {
+                          const docs = row.documentsUploaded;
+                          if (!docs) return <span className="text-xs text-slate-400">—</span>;
+                          return (
+                            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap">
+                              <span className={docs.barCouncilIdCard ? "text-emerald-700" : "text-slate-400"}>
+                                ID {docs.barCouncilIdCard ? "✓" : "—"}
+                              </span>
+                              <span className="text-slate-300">·</span>
+                              <span className={docs.enrollmentCertificate ? "text-emerald-700" : "text-slate-400"}>
+                                Certificate {docs.enrollmentCertificate ? "✓" : "—"}
+                              </span>
+                            </div>
+                          );
+                        },
+                      },
+                      {
                         key: "actions",
                         header: "Actions",
                         className: "w-24 text-right whitespace-nowrap",
@@ -557,6 +577,26 @@ export default function AdvocatesList() {
                           ),
                         },
                         {
+                          key: "documentsUploaded",
+                          header: "Documents",
+                          className: "whitespace-nowrap",
+                          render: (row) => {
+                            const docs = row.documentsUploaded;
+                            if (!docs) return <span className="text-xs text-slate-400">—</span>;
+                            return (
+                              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap">
+                                <span className={docs.barCouncilIdCard ? "text-emerald-700" : "text-slate-400"}>
+                                  ID {docs.barCouncilIdCard ? "✓" : "—"}
+                                </span>
+                                <span className="text-slate-300">·</span>
+                                <span className={docs.enrollmentCertificate ? "text-emerald-700" : "text-slate-400"}>
+                                  Certificate {docs.enrollmentCertificate ? "✓" : "—"}
+                                </span>
+                              </div>
+                            );
+                          },
+                        },
+                        {
                           key: "actions",
                           header: "Actions",
                           className: "w-20 text-right whitespace-nowrap",
@@ -661,6 +701,26 @@ export default function AdvocatesList() {
                               )}
                             </span>
                           ),
+                        },
+                        {
+                          key: "documentsUploaded",
+                          header: "Documents",
+                          className: "whitespace-nowrap",
+                          render: (row) => {
+                            const docs = row.documentsUploaded;
+                            if (!docs) return <span className="text-xs text-slate-400">—</span>;
+                            return (
+                              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap">
+                                <span className={docs.barCouncilIdCard ? "text-emerald-700" : "text-slate-400"}>
+                                  ID {docs.barCouncilIdCard ? "✓" : "—"}
+                                </span>
+                                <span className="text-slate-300">·</span>
+                                <span className={docs.enrollmentCertificate ? "text-emerald-700" : "text-slate-400"}>
+                                  Certificate {docs.enrollmentCertificate ? "✓" : "—"}
+                                </span>
+                              </div>
+                            );
+                          },
                         },
                         {
                           key: "actions",

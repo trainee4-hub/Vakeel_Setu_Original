@@ -314,6 +314,26 @@ export const advocateProfileApi = {
     );
   },
 
+  async uploadDocuments({
+    barCouncilIdCard,
+    enrollmentCertificate,
+  } = {}) {
+    const formData = new FormData();
+
+    if (barCouncilIdCard) {
+      formData.append("barCouncilIdCard", barCouncilIdCard);
+    }
+
+    if (enrollmentCertificate) {
+      formData.append("enrollmentCertificate", enrollmentCertificate);
+    }
+
+    return upload(
+      "/advocate/profile/documents",
+      formData,
+    );
+  },
+
   async submitForApproval() {
     return post(
       "/advocate/profile/submit-for-approval",

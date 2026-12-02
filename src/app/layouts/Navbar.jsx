@@ -24,7 +24,7 @@ import {
   IoMenu,
   IoRefreshOutline,
 } from "react-icons/io5";
-import { FiMessageSquare } from "react-icons/fi";
+import { FiHelpCircle, FiMessageSquare } from "react-icons/fi";
 
 import { useAuth } from "../../features/auth";
 import { FeedbackModal } from "../../features/feedback";
@@ -575,6 +575,15 @@ const Navbar = () => {
                           <FaRegBookmark className="shrink-0 text-lg" />
                           Saved Lawyers
                         </Link>
+
+                        <Link
+                          to="/help-requests"
+                          onClick={() => setShowProfileMenu(false)}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        >
+                          <FiHelpCircle className="shrink-0 text-lg text-amber-600" />
+                          My Help Requests
+                        </Link>
                       </>
                     )}
 
@@ -852,14 +861,25 @@ const Navbar = () => {
                       Dashboard
                     </Link>
                   ) : (
-                    <Link
-                      to="/saved-lawyers"
-                      onClick={handleMobileNavigation}
-                      className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-white"
-                    >
-                      <FaRegBookmark className="shrink-0 text-lg" />
-                      Saved Lawyers
-                    </Link>
+                    <>
+                      <Link
+                        to="/saved-lawyers"
+                        onClick={handleMobileNavigation}
+                        className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-white"
+                      >
+                        <FaRegBookmark className="shrink-0 text-lg" />
+                        Saved Lawyers
+                      </Link>
+
+                      <Link
+                        to="/help-requests"
+                        onClick={handleMobileNavigation}
+                        className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-white"
+                      >
+                        <FiHelpCircle className="shrink-0 text-lg text-amber-600" />
+                        My Help Requests
+                      </Link>
+                    </>
                   )}
 
                   <button
