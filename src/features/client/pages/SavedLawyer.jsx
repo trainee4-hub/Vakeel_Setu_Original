@@ -17,6 +17,7 @@ import { HiOutlineSparkles } from "react-icons/hi2";
 
 import {
   AnimatePresence,
+  motion,
 } from "framer-motion";
 
 import { AdvocateCard } from "../../advocate";

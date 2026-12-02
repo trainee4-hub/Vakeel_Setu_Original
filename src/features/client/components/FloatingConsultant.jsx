@@ -754,8 +754,11 @@ const FloatingConsultant = () => {
             className="
               relative
               z-10
+              flex
+              max-h-[calc(100vh-1.5rem)]
               w-full
               max-w-lg
+              flex-col
               overflow-hidden
               rounded-3xl
               border
@@ -763,6 +766,7 @@ const FloatingConsultant = () => {
               bg-white
               shadow-2xl
               transition-all
+              sm:max-h-[90vh]
             "
             onClick={(event) =>
               event.stopPropagation()
@@ -918,7 +922,7 @@ const FloatingConsultant = () => {
                     MODAL HEADER
                 ================================================== */}
 
-                <div className="relative overflow-hidden border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div className="relative shrink-0 overflow-hidden border-b border-slate-100 px-5 py-4 sm:px-6">
                   {/* Decorative glow */}
 
                   <div className="pointer-events-none absolute right-0 top-0 h-28 w-28 rounded-full bg-amber-100/60 blur-3xl" />
@@ -983,7 +987,7 @@ const FloatingConsultant = () => {
 
                 <form
                   onSubmit={handleSubmit}
-                  className="p-4 sm:p-5"
+                  className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
                 >
                   {/* =================================================
                       PACKAGE SELECTION
@@ -1389,7 +1393,7 @@ const FloatingConsultant = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="underline font-semibold text-amber-700 hover:text-amber-800"
+                          className="mx-1 underline font-semibold text-amber-700 hover:text-amber-800"
                         >
                           terms of service
                         </Link>{" "}

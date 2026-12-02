@@ -1,4 +1,4 @@
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { FiLoader } from "react-icons/fi";
 
 export default function RemoveTeamMateModal({
