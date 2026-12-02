@@ -58,6 +58,12 @@ export const ADMIN_NAV_GROUPS = [
         permissions: [ADMIN_PERMISSIONS.CONSULTANCY_VIEW],
       },
       {
+        to: ADMIN_PATHS.coupons.list,
+        label: "Coupons",
+        icon: "local_offer",
+        permissions: [ADMIN_PERMISSIONS.COUPONS_MANAGE],
+      },
+      {
         to: ADMIN_PATHS.contentCreators.list,
         label: "Staff Accounts",
         icon: "person_add",

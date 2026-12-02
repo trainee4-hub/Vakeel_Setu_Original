@@ -77,6 +77,8 @@ export const PaymentSuccessView = ({
   const orderId = paymentResult?.orderId || paymentResult?.checkoutId || null;
   const paymentId = paymentResult?.paymentId || null;
   const formattedDate = formatPaymentDate(paymentResult?.paidAt || new Date());
+  const couponDiscount = Number(paymentResult?.discount || 0);
+  const couponCode = paymentResult?.couponCode || null;
 
   return (
     <div className="flex flex-col items-center py-6 px-4 text-center animate-fade-in">
@@ -96,6 +98,14 @@ export const PaymentSuccessView = ({
       <p className="mt-1.5 text-sm text-slate-500">
         Your legal consultation request has been successfully scheduled.
       </p>
+
+      {couponDiscount > 0 && couponCode && (
+        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+          <span>
+            You saved ₹{couponDiscount.toLocaleString("en-IN")} with {couponCode}
+          </span>
+        </div>
+      )}
 
       {/* Summary Card */}
       <div className="mt-5 w-full max-w-md rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-left">

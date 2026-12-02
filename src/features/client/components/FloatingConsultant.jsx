@@ -10,6 +10,7 @@ import {
   FiChevronRight,
   FiClock,
   FiPhone,
+  FiTag,
   FiVideo,
   FiX,
 } from "react-icons/fi";
@@ -25,6 +26,8 @@ import {
   checkoutConsultancy,
   verifyConsultancyPayment,
   getCheckoutStatus,
+  getConsultancyOffers,
+  previewConsultancyCoupon,
 } from "../services/consultancyApi";
 
 import { isPaymentsEnabled } from "../config/paymentsConfig";
@@ -133,12 +136,37 @@ const FloatingConsultant = () => {
   ] = useState(false);
 
   const [isNonRefundableAgreed, setIsNonRefundableAgreed] = useState(false);
+  const [offers, setOffers] = useState([]);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState("");
 
   useEffect(() => {
     if (!modalOpen) {
       setIsNonRefundableAgreed(false);
+      setCouponInput("");
+      setAppliedCoupon(null);
+      setCouponError("");
     }
   }, [modalOpen]);
+
+  useEffect(() => {
+    if (!modalOpen || !paymentsEnabled || !isLoggedIn) {
+      return;
+    }
+    let active = true;
+    getConsultancyOffers()
+      .then((list) => {
+        if (active) setOffers(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (active) setOffers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [modalOpen, paymentsEnabled, isLoggedIn]);
 
   const [
     messageIndex,
@@ -201,6 +229,17 @@ const FloatingConsultant = () => {
     return await getCheckoutStatus(checkoutId);
   }, []);
 
+  const handleCheckoutError = useCallback((initErr) => {
+    const errCode = String(initErr?.code || initErr?.data?.code || "");
+    if (errCode.startsWith("COUPON_") || initErr?.status === 400) {
+      const msg = initErr?.data?.message || initErr?.message;
+      if (errCode.startsWith("COUPON_") && msg) {
+        setAppliedCoupon(null);
+        setCouponError(msg);
+      }
+    }
+  }, []);
+
   const {
     state: paymentState,
     errorMessage: paymentErrorMessage,
@@ -214,6 +253,7 @@ const FloatingConsultant = () => {
     onVerifyPayment: handleVerifyPayment,
     onCheckStatus: handleCheckStatus,
     onFallbackToFree: handleFallbackToFree,
+    onCheckoutError: handleCheckoutError,
   });
 
   /* ==============================================================
@@ -247,6 +287,56 @@ const FloatingConsultant = () => {
       ) || PACKAGES[0]
     );
   }, [selectedPackageId]);
+
+  const applyCouponCode = useCallback(
+    async (rawCode, pkg = selectedPackage) => {
+      const normalized = String(rawCode || "").trim().toUpperCase();
+      if (!normalized) {
+        setCouponError("Please enter a coupon code.");
+        return;
+      }
+      setCouponLoading(true);
+      setCouponError("");
+      try {
+        const res = await previewConsultancyCoupon({
+          callType: pkg.callType,
+          duration: pkg.duration,
+          couponCode: normalized,
+        });
+        if (res?.valid) {
+          setAppliedCoupon({
+            code: res.coupon?.code || normalized,
+            label: res.coupon?.label || "",
+            originalAmount: res.originalAmount,
+            discount: res.discount,
+            finalAmount: res.finalAmount,
+          });
+          setCouponInput(res.coupon?.code || normalized);
+          setCouponError("");
+        } else {
+          setAppliedCoupon(null);
+          setCouponError(res?.message || "This coupon code is not valid.");
+        }
+      } catch (err) {
+        setAppliedCoupon(null);
+        setCouponError(
+          err?.data?.message ||
+            err?.message ||
+            "Unable to apply coupon. Please check the code."
+        );
+      } finally {
+        setCouponLoading(false);
+      }
+    },
+    [selectedPackage],
+  );
+
+  // Re-run coupon preview when package changes
+  useEffect(() => {
+    if (!paymentsEnabled || !appliedCoupon?.code) return;
+    applyCouponCode(appliedCoupon.code, selectedPackage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPackage.id, paymentsEnabled]);
 
   /* ==============================================================
      OPEN MODAL
@@ -410,10 +500,22 @@ const FloatingConsultant = () => {
      * Hand over to the explicit payment state machine.
      */
     if (paymentsEnabled) {
-      await startPayment(selectedPackage, {
-        phoneNumber: validation.phoneNumber,
-        email: validation.email,
-      });
+      await startPayment(
+        {
+          ...selectedPackage,
+          ...(appliedCoupon?.code
+            ? {
+                couponCode: appliedCoupon.code,
+                originalAmount: appliedCoupon.originalAmount,
+                discount: appliedCoupon.discount,
+              }
+            : {}),
+        },
+        {
+          phoneNumber: validation.phoneNumber,
+          email: validation.email,
+        }
+      );
       return;
     }
 
@@ -1053,34 +1155,198 @@ const FloatingConsultant = () => {
                   )}
 
                   {/* =================================================
+                      AVAILABLE OFFERS & COUPON CODE (Payment Flow)
+                  ================================================== */}
+
+                  {paymentsEnabled && isLoggedIn && (
+                    <div className="mt-3.5 space-y-3">
+                      {offers.length > 0 && (
+                        <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                            <FiTag className="size-3.5 text-amber-600" />
+                            <span>Available offers</span>
+                          </div>
+
+                          <div className="mt-2.5 space-y-2">
+                            {offers.map((offer) => {
+                              const isApplied = appliedCoupon?.code === offer.code;
+                              return (
+                                <div
+                                  key={offer.code}
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-2xs"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="rounded-md border border-dashed border-amber-400 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-black tracking-wide text-amber-800">
+                                        {offer.code}
+                                      </span>
+                                      {offer.label && (
+                                        <span className="text-xs font-bold text-emerald-700">
+                                          {offer.label}
+                                        </span>
+                                      )}
+                                    </div>
+                                    {offer.description && (
+                                      <p className="mt-1 truncate text-[11px] text-slate-600">
+                                        {offer.description}
+                                      </p>
+                                    )}
+                                    {offer.remainingUses != null && (
+                                      <p className="mt-0.5 text-[10px] font-medium text-slate-400">
+                                        {offer.remainingUses} {offer.remainingUses === 1 ? "use" : "uses"} left
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    disabled={couponLoading || isApplied}
+                                    onClick={() => applyCouponCode(offer.code)}
+                                    className={`h-8 shrink-0 rounded-lg px-3 text-xs font-bold transition ${
+                                      isApplied
+                                        ? "border border-emerald-200 bg-emerald-50 text-emerald-700 cursor-default"
+                                        : "bg-amber-500 text-white hover:bg-amber-600 shadow-2xs cursor-pointer disabled:opacity-50"
+                                    }`}
+                                  >
+                                    {isApplied ? "Applied" : "Apply"}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          Have a coupon code?
+                        </p>
+                        <div className="mt-2 flex items-stretch gap-2">
+                          <div className="relative min-w-0 flex-1">
+                            <FiTag
+                              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                              aria-hidden="true"
+                            />
+                            <input
+                              type="text"
+                              value={couponInput}
+                              onChange={(e) => {
+                                setCouponInput(e.target.value.toUpperCase());
+                                if (couponError) setCouponError("");
+                              }}
+                              placeholder="Enter coupon code"
+                              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-900 placeholder:font-sans placeholder:text-xs placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 transition focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            disabled={couponLoading || !couponInput.trim()}
+                            onClick={() => applyCouponCode(couponInput)}
+                            className={`h-10 shrink-0 rounded-xl px-4 text-xs font-bold transition ${
+                              couponLoading || !couponInput.trim()
+                                ? "border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                                : "bg-amber-500 text-white hover:bg-amber-600 shadow-xs cursor-pointer active:scale-[0.98]"
+                            }`}
+                          >
+                            {couponLoading ? "Checking..." : "Apply"}
+                          </button>
+                        </div>
+
+                        {appliedCoupon && (
+                          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <FiCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                              <span className="truncate font-semibold text-emerald-800">
+                                <span className="font-mono font-bold text-emerald-950">{appliedCoupon.code}</span>{" "}
+                                applied (−₹{appliedCoupon.discount})
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppliedCoupon(null);
+                                setCouponInput("");
+                                setCouponError("");
+                              }}
+                              className="shrink-0 text-xs font-bold text-red-600 underline hover:text-red-700 cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+
+                        {couponError && (
+                          <p className="mt-2 text-xs font-medium text-red-600">
+                            {couponError}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* =================================================
                       SELECTED PACKAGE SUMMARY
                   ================================================== */}
 
-                  <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-400">
-                        Selected
-                      </p>
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-400">
+                          Selected
+                        </p>
 
-                      <p className="mt-0.5 truncate text-sm font-black text-slate-900">
-                        {selectedPackage.title}
-                      </p>
+                        <p className="mt-0.5 truncate text-sm font-black text-slate-900">
+                          {selectedPackage.title}
+                        </p>
 
-                      <p className="mt-0.5 text-[10px] text-slate-400">
-                        {
-                          selectedPackage.duration
-                        }{" "}
-                        min •{" "}
-                        {selectedPackage.callType ===
-                        "VIDEO_CALL"
-                          ? "Video Call"
-                          : "Voice Call"}
+                        <p className="mt-0.5 text-[10px] text-slate-400">
+                          {
+                            selectedPackage.duration
+                          }{" "}
+                          min •{" "}
+                          {selectedPackage.callType ===
+                          "VIDEO_CALL"
+                            ? "Video Call"
+                            : "Voice Call"}
+                        </p>
+                      </div>
+
+                      <p className="shrink-0 text-xl font-black text-slate-950">
+                        ₹{appliedCoupon ? appliedCoupon.finalAmount : selectedPackage.price}
                       </p>
                     </div>
 
-                    <p className="shrink-0 text-xl font-black text-slate-950">
-                      ₹{selectedPackage.price}
-                    </p>
+                    {appliedCoupon && (
+                      <div className="mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5 text-xs">
+                        <div className="flex items-center justify-between text-slate-500">
+                          <span>Package price</span>
+                          <span className="font-semibold text-slate-700">
+                            ₹{appliedCoupon.originalAmount}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-emerald-700">
+                          <span className="flex items-center gap-1.5 font-semibold">
+                            <span>Coupon ({appliedCoupon.code})</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppliedCoupon(null);
+                                setCouponInput("");
+                                setCouponError("");
+                              }}
+                              className="text-[11px] font-bold text-red-600 underline hover:text-red-700"
+                            >
+                              Remove
+                            </button>
+                          </span>
+                          <span className="font-bold">−₹{appliedCoupon.discount}</span>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-slate-200/60 pt-1 text-sm font-black text-slate-950">
+                          <span>Total</span>
+                          <span>₹{appliedCoupon.finalAmount}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* =================================================
@@ -1163,7 +1429,7 @@ const FloatingConsultant = () => {
                         ) : !isLoggedIn ? (
                           "Login to Pay"
                         ) : (
-                          `Pay ₹${selectedPackage.price}`
+                          `Pay ₹${appliedCoupon ? appliedCoupon.finalAmount : selectedPackage.price}`
                         )
                       ) : loading ? (
                         "Submitting..."

@@ -154,17 +154,36 @@ export default function ConsultancyList() {
                     </div>
 
                     {/* Duration & Price Metric (Price is strictly display-only) */}
-                    <div className="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 text-xs">
-                      <div>
-                        <span className="text-slate-400 block">Duration</span>
-                        <span className="font-medium text-slate-800">{item.duration || "15 mins"} Minutes</span>
+                    <div className="rounded-xl bg-slate-50 p-2.5 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="text-slate-400 block">Duration</span>
+                          <span className="font-medium text-slate-800">{item.duration || "15 mins"} Minutes</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-slate-400 block">Consultation Fee</span>
+                          <span className="font-bold text-slate-900">
+                            {item.price ? `₹${item.price}` : "Free"}
+                          </span>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <span className="text-slate-400 block">Consultation Fee</span>
-                        <span className="font-bold text-slate-900">
-                          {item.price ? `₹${item.price}` : "Free"}
-                        </span>
-                      </div>
+                      {(() => {
+                        const p = item.payment || item;
+                        const code = p?.couponCode;
+                        const disc = Number(p?.discount || 0);
+                        const orig = p?.originalAmount;
+                        if (!code || disc <= 0) return null;
+                        return (
+                          <div className="border-t border-slate-200/70 pt-1.5 text-[11px] text-emerald-700 font-medium flex flex-wrap items-center justify-between gap-1">
+                            <span>
+                              Coupon <span className="font-mono font-bold">{code}</span> (−₹{disc})
+                            </span>
+                            {orig != null && (
+                              <span className="text-slate-500">Original: ₹{orig}</span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <p className="text-[11px] text-slate-400">

@@ -22,6 +22,7 @@ const UserDetail = lazy(() => import("../pages/platform/users/UserDetail"));
 const RolesList = lazy(() => import("../pages/platform/roles/RolesList"));
 const RoleEditor = lazy(() => import("../pages/platform/roles/RoleEditor"));
 const ConsultancyList = lazy(() => import("../pages/platform/consultancy/ConsultancyList"));
+const CouponsList = lazy(() => import("../pages/platform/coupons/CouponsList"));
 const AdvocateBookingsList = lazy(() => import("../pages/platform/advocateBookings/AdvocateBookingsList"));
 const FeedbackList = lazy(() => import("../pages/platform/feedback/FeedbackList"));
 const WithdrawalsList = lazy(() => import("../pages/platform/withdrawals/WithdrawalsList"));
@@ -193,6 +194,10 @@ export default function AdminRoutes() {
 
           <Route element={<PermissionRouteGuard required={[ADMIN_PERMISSIONS.CONSULTANCY_VIEW]} />}>
             <Route path="consultancy" element={<ConsultancyList />} />
+          </Route>
+
+          <Route element={<PermissionRouteGuard required={[ADMIN_PERMISSIONS.COUPONS_MANAGE]} />}>
+            <Route path="coupons" element={<CouponsList />} />
           </Route>
 
           <Route element={<PermissionRouteGuard required={[ADMIN_PERMISSIONS.ADVOCATE_BOOKINGS_VIEW]} />}>

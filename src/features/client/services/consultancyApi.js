@@ -70,6 +70,7 @@ export const checkoutConsultancy = async ({
   duration,
   phoneNumber,
   email,
+  couponCode,
 }) => {
   // Defensive validation: ensure no price/amount is ever sent
   const payload = {
@@ -77,6 +78,7 @@ export const checkoutConsultancy = async ({
     duration,
     phoneNumber,
     email,
+    ...(couponCode ? { couponCode: String(couponCode).trim().toUpperCase() } : {}),
   };
 
   try {
@@ -118,6 +120,9 @@ export const checkoutConsultancy = async ({
         keyId: checkout?.keyId ?? checkout?.key_id ?? null,
         amount: checkout?.amount ?? null, // In PAISE (e.g. 49900)
         amountRupees: checkout?.amountRupees ?? checkout?.package?.price ?? null, // In RUPEES (e.g. 499)
+        originalAmount: checkout?.originalAmount ?? null,
+        discount: checkout?.discount ?? 0,
+        couponCode: checkout?.couponCode ?? null,
         currency: checkout?.currency ?? "INR",
         status: checkout?.status ?? "CREATED",
         expiresAt: checkout?.expiresAt ?? null, // 30-min TTL ISO string
@@ -170,6 +175,37 @@ export const checkoutConsultancy = async ({
     // Propagate for self-correcting 404 check or general error display
     throw err;
   }
+};
+
+/* ================================================================
+   CONSULTANCY COUPONS (Available Offers & Preview)
+================================================================ */
+
+export const getConsultancyOffers = async () => {
+  const rawResponse = await apiRequest("/user/consultancy/offers", {
+    method: "GET",
+  });
+  const list =
+    rawResponse?.offers ||
+    rawResponse?.data?.offers ||
+    rawResponse?.data ||
+    rawResponse;
+  return Array.isArray(list) ? list : [];
+};
+
+export const previewConsultancyCoupon = async ({
+  callType,
+  duration,
+  couponCode,
+}) => {
+  return apiRequest("/user/consultancy/coupon/preview", {
+    method: "POST",
+    body: {
+      callType,
+      duration,
+      couponCode: String(couponCode || "").trim().toUpperCase(),
+    },
+  });
 };
 
 /* ================================================================

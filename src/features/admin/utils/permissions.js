@@ -19,6 +19,7 @@ export const ADMIN_PERMISSIONS = Object.freeze({
   // Consultancy
   CONSULTANCY_VIEW: "consultancy:view",
   CONSULTANCY_UPDATE: "consultancy:update",
+  COUPONS_MANAGE: "coupons:manage",
 
   // Private Advocate Bookings
   ADVOCATE_BOOKINGS_VIEW: "advocate_bookings:view",

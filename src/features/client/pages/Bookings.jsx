@@ -947,6 +947,22 @@ function BookingDetailView({ booking, onOpenReceipt }) {
                   )}
                 </div>
 
+                {Number(booking.payment.discount || 0) > 0 && booking.payment.couponCode && (
+                  <p className="mt-2 inline-flex flex-wrap items-center gap-1 rounded-lg border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                    {booking.payment.originalAmount != null && (
+                      <span>
+                        Package price ₹{Number(booking.payment.originalAmount).toLocaleString("en-IN")} ·
+                      </span>
+                    )}
+                    <span>
+                      Coupon ({booking.payment.couponCode}) −₹{Number(booking.payment.discount).toLocaleString("en-IN")} ·
+                    </span>
+                    <span className="font-bold">
+                      Paid {formatBookingAmount(booking.payment.amount)}
+                    </span>
+                  </p>
+                )}
+
                 <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-slate-500 sm:grid-cols-2">
                   {booking.payment.razorpayPaymentId && (
                     <p>
@@ -1205,6 +1221,22 @@ function AdvocateBookingDetailView({ booking, onOpenReceipt }) {
                     </span>
                   )}
                 </div>
+
+                {Number(booking.payment.discount || 0) > 0 && booking.payment.couponCode && (
+                  <p className="mt-2 inline-flex flex-wrap items-center gap-1 rounded-lg border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                    {booking.payment.originalAmount != null && (
+                      <span>
+                        Package price ₹{Number(booking.payment.originalAmount).toLocaleString("en-IN")} ·
+                      </span>
+                    )}
+                    <span>
+                      Coupon ({booking.payment.couponCode}) −₹{Number(booking.payment.discount).toLocaleString("en-IN")} ·
+                    </span>
+                    <span className="font-bold">
+                      Paid {formatBookingAmount(booking.payment.amount)}
+                    </span>
+                  </p>
+                )}
 
                 <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-slate-500 sm:grid-cols-2">
                   {booking.payment.razorpayPaymentId && (

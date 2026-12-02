@@ -312,46 +312,6 @@ export default function AdvocateSidebar({
         )}
       </nav>
 
-      {/* ===================================================
-          MEMBERSHIP / PRICING
-      =================================================== */}
-
-      <div className="px-3 pb-3">
-        <button
-          type="button"
-          onClick={() =>
-            handleNavigation(
-              "/advocate/pricing",
-            )
-          }
-          className={`group w-full rounded-2xl border p-3.5 text-left transition-all ${
-            currentPath ===
-            "/advocate/pricing"
-              ? "border-amber-400/30 bg-amber-500/10"
-              : "border-white/[0.07] bg-white/[0.05] hover:bg-white/[0.075]"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <Crown
-              size={17}
-              className="shrink-0 text-amber-400"
-            />
-
-            <p className="text-sm font-bold text-white">
-              Membership & Pricing
-            </p>
-          </div>
-
-          <p className="mt-2 text-[11px] leading-5 text-slate-400">
-            Manage consultation pricing
-            and professional services.
-          </p>
-
-          <div className="mt-3 rounded-xl bg-amber-500 px-3 py-2.5 text-center text-xs font-extrabold text-slate-950 transition-colors group-hover:bg-amber-400">
-            Manage Pricing
-          </div>
-        </button>
-      </div>
 
       {/* ===================================================
           LANGUAGE & LOGOUT

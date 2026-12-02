@@ -52,6 +52,7 @@ export function usePaymentStateMachine({
   onFallbackToFree,
   onCancelCheckout,
   onSlotReleased,
+  onCheckoutError,
 } = {}) {
   const [state, setState] = useState(PAYMENT_STATES.IDLE);
   const [errorMessage, setErrorMessage] = useState("");
@@ -121,6 +122,21 @@ export function usePaymentStateMachine({
               paymentId: capturedPaymentId,
               amount: statusResult?.amount || statusResult?.payment?.amount,
               amountRupees: statusResult?.amountRupees || statusResult?.payment?.amountRupees,
+              originalAmount:
+                statusResult?.originalAmount ??
+                statusResult?.payment?.originalAmount ??
+                packageInfo?.originalAmount ??
+                null,
+              discount:
+                statusResult?.discount ??
+                statusResult?.payment?.discount ??
+                packageInfo?.discount ??
+                0,
+              couponCode:
+                statusResult?.couponCode ??
+                statusResult?.payment?.couponCode ??
+                packageInfo?.couponCode ??
+                null,
               paidAt: statusResult?.paidAt || statusResult?.payment?.paidAt || new Date().toISOString(),
               consultancyRequestId: statusResult?.consultancyRequestId || statusResult?.payment?.consultancyRequestId,
               consultancyRequest: statusResult?.consultancyRequest,
@@ -223,8 +239,10 @@ export function usePaymentStateMachine({
             duration: packageData.duration,
             phoneNumber: contactData.phoneNumber,
             email: contactData.email,
+            ...(packageData.couponCode ? { couponCode: packageData.couponCode } : {}),
           });
         } catch (initErr) {
+          onCheckoutError?.(initErr);
           // Check for 404 self-correcting fallback
           if (initErr?.status === 404 && onFallbackToFree) {
             console.warn(
@@ -269,6 +287,12 @@ export function usePaymentStateMachine({
         const checkoutId = checkout?.checkoutId;
         const razorpayOrderId = checkout?.razorpayOrderId;
         const keyId = checkout?.keyId;
+        const enrichedPackageData = {
+          ...packageData,
+          originalAmount: checkout?.originalAmount ?? packageData?.originalAmount ?? null,
+          discount: checkout?.discount ?? packageData?.discount ?? 0,
+          couponCode: checkout?.couponCode ?? packageData?.couponCode ?? null,
+        };
 
         // Check if existing order has expired
         if (checkout?.expiresAt) {
@@ -345,7 +369,7 @@ export function usePaymentStateMachine({
               }
             }
 
-            executeStatusPoll(checkoutId, false, packageData);
+            executeStatusPoll(checkoutId, false, enrichedPackageData);
           },
           modal: {
             ondismiss: async () => {
@@ -379,7 +403,7 @@ export function usePaymentStateMachine({
 
               // PAID: Show the Success screen
               if (result === "PAID") {
-                executeStatusPoll(checkoutId, false, packageData);
+                executeStatusPoll(checkoutId, false, enrichedPackageData);
                 return;
               }
 
@@ -390,7 +414,7 @@ export function usePaymentStateMachine({
                   cancelRes?.message ||
                     "Your payment is being confirmed. Please don't pay again."
                 );
-                executeStatusPoll(checkoutId, true, packageData);
+                executeStatusPoll(checkoutId, true, enrichedPackageData);
                 return;
               }
 
@@ -400,7 +424,7 @@ export function usePaymentStateMachine({
                   cancelRes?.message ||
                     "We couldn't confirm the payment status. The slot will free up in a few minutes."
                 );
-                executeStatusPoll(checkoutId, true, packageData);
+                executeStatusPoll(checkoutId, true, enrichedPackageData);
                 return;
               }
             } catch (err) {
@@ -413,7 +437,7 @@ export function usePaymentStateMachine({
 
           // Fallback / default behavior: run quick mode poll (3 tries)
           setState(PAYMENT_STATES.CONFIRMING);
-          executeStatusPoll(checkoutId, true, packageData);
+          executeStatusPoll(checkoutId, true, enrichedPackageData);
         };
 
         const rzp = new RazorpayClass(razorpayOptions);

@@ -54,6 +54,9 @@ export const ADMIN_PATHS = {
   consultancy: {
     list: `${BASE}/consultancy`,
   },
+  coupons: {
+    list: `${BASE}/coupons`,
+  },
   advocateBookings: {
     list: `${BASE}/advocate-bookings`,
   },

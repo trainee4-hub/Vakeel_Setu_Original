@@ -206,6 +206,8 @@ export default function MyPayments() {
               const statusBadgeClass = getPaymentStatusBadgeClass(item.status);
               const isPaid = String(item.status).toUpperCase() === "PAID";
               const amountDisplay = formatPaiseToRupees(item.amount, item.amountRupees);
+              const hasCouponDiscount = Number(item.discount || 0) > 0 && Boolean(item.couponCode);
+              const originalAmountVal = item.originalAmount != null ? `₹${Number(item.originalAmount).toLocaleString("en-IN")}` : null;
               const orderId = item.razorpayOrderId || "—";
               const createdDate = formatPaymentDateTime(item.createdAt);
 
@@ -246,6 +248,15 @@ export default function MyPayments() {
                       <p className="mt-0.5 text-[11px] text-slate-500">
                         {item.phoneNumber ? `Phone: ${item.phoneNumber}` : ""}
                       </p>
+                      {hasCouponDiscount && (
+                        <p className="mt-1.5 inline-flex flex-wrap items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border border-emerald-200/70">
+                          {originalAmountVal && <span>Package price {originalAmountVal} ·</span>}
+                          <span>
+                            Coupon ({item.couponCode}) −₹{Number(item.discount).toLocaleString("en-IN")} ·
+                          </span>
+                          <span className="font-bold">Paid {amountDisplay}</span>
+                        </p>
+                      )}
                     </div>
 
                     {/* Order ID */}
