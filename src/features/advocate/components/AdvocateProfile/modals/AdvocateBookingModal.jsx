@@ -1755,7 +1755,7 @@ export default function AdvocateBookingModal({
                     : "bg-amber-500 hover:bg-amber-600 text-white active:scale-[0.99] cursor-pointer"
                 }`}
               >
-                <FiLock className="w-4 h-4" />
+                <FiLock className="hidden lg:block w-4 h-4 shrink-0" />
                 <span>
                   {isSubmitting
                     ? "Opening Payment Window..."
