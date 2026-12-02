@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getAdvocateTestAttempts } from "../../services/platform/adminTestQuestionsApi";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const TEST_STATUS_CONFIG = {
   PASSED: {
     label: "Passed",
@@ -95,29 +96,6 @@ export function AdvocateTestDetailCard({ test, advocateId, advocateName }) {
   const [attempts, setAttempts] = useState([]);
   const [modalError, setModalError] = useState("");
 
-  if (!test && !advocateId) return null;
-
-  const testStatus = (test?.status || "NOT_REQUIRED").toUpperCase();
-  const attemptsCount = test?.attemptsCount ?? 0;
-  const scoreData = test?.latest || test?.best || null;
-  const passedAt = test?.passedAt;
-
-  const handleOpenHistory = async () => {
-    setShowModal(true);
-    setModalLoading(true);
-    setModalError("");
-    try {
-      const attemptsRes = await getAdvocateTestAttempts(advocateId);
-      const attemptsList = Array.isArray(attemptsRes?.data) ? attemptsRes.data : [];
-      setAttempts(attemptsList);
-    } catch (err) {
-      console.error("Test attempts history load error:", err);
-      setModalError(err?.message || "Failed to load test attempt history.");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
   // Sort chronologically (oldest first) to accurately assign attempt numbers
   const chronologicalAttempts = useMemo(() => {
     return [...attempts].sort(
@@ -148,6 +126,29 @@ export function AdvocateTestDetailCard({ test, advocateId, advocateName }) {
       latest,
     };
   }, [chronologicalAttempts]);
+
+  if (!test && !advocateId) return null;
+
+  const testStatus = (test?.status || "NOT_REQUIRED").toUpperCase();
+  const attemptsCount = test?.attemptsCount ?? 0;
+  const scoreData = test?.latest || test?.best || null;
+  const passedAt = test?.passedAt;
+
+  const handleOpenHistory = async () => {
+    setShowModal(true);
+    setModalLoading(true);
+    setModalError("");
+    try {
+      const attemptsRes = await getAdvocateTestAttempts(advocateId);
+      const attemptsList = Array.isArray(attemptsRes?.data) ? attemptsRes.data : [];
+      setAttempts(attemptsList);
+    } catch (err) {
+      console.error("Test attempts history load error:", err);
+      setModalError(err?.message || "Failed to load test attempt history.");
+    } finally {
+      setModalLoading(false);
+    }
+  };
 
   return (
     <>

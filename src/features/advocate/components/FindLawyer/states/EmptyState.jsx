@@ -1,6 +1,6 @@
 import React from "react";
 
-const EmptyState = ({ onReset }) => {
+const EmptyState = () => {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_10px_40px_rgba(15,23,42,0.06)]">
       <div

@@ -104,6 +104,7 @@ const LoginHeroPanel = () => {
 
           <div className="mt-9 max-w-lg rounded-2xl border border-white/[0.07] bg-white/[0.02] p-1.5">
             {features.map(
+              // eslint-disable-next-line no-unused-vars
               ({ icon: Icon, text }, index) => (
                 <div
                   key={text}

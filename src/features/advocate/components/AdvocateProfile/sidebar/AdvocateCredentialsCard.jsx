@@ -22,7 +22,7 @@ export default function AdvocateCredentialsCard({ advocate }) {
   const DOCUMENTS = [
     {
       id: "CERTIFICATE",
-      title: "Empanelment Certificate",
+      title: "Registration Certificate",
       category: "Accreditation",
       description: "Official Bar Council verified certificate",
       badge: "PDF",
@@ -32,7 +32,7 @@ export default function AdvocateCredentialsCard({ advocate }) {
     },
     {
       id: "AGREEMENT",
-      title: "Partnership Agreement",
+      title: "Agreement",
       category: "Legal Contract",
       description: "Digitally signed platform service agreement",
       badge: "PDF",
@@ -42,7 +42,7 @@ export default function AdvocateCredentialsCard({ advocate }) {
     },
     {
       id: "ID_CARD",
-      title: "Digital Advocate ID",
+      title: "Advocate ID Card",
       category: "Identity Badge",
       description: "Official ID card with dynamic profile QR",
       badge: "WALLET ID",

@@ -56,6 +56,7 @@ export function useAdvocateProfileSync() {
     /* Not an authenticated advocate — nothing to sync, and the auth guard
        handles the redirect. Never leave status stuck on "loading". */
     if (!shouldSync) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("ready");
       setError(null);
       return undefined;

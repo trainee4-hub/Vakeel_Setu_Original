@@ -5,7 +5,7 @@ import { EmptyState } from "@shared/components/feedback/EmptyState";
 import { ErrorState } from "@shared/components/feedback/ErrorState";
 import { TableSkeleton } from "@shared/components/feedback/LoadingSkeleton";
 import { getAdminAdvocateBookings } from "../../../services/platform/adminAdvocateBookingsApi";
-import { formatDateTime, formatDate } from "../../../utils/adminUtils";
+import { formatDate } from "../../../utils/adminUtils";
 import { formatDurationHuman } from "@/shared/utils/formatDuration";
 import { FiVideo, FiPhone, FiBriefcase, FiSearch, FiX, FiCopy, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { AdvocateHoverCell, ClientHoverCell } from "./BookingHoverCards";

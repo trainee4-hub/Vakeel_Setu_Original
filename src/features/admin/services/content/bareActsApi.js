@@ -86,7 +86,6 @@ async function loadAllPages(loader) {
   const totalPages = Math.min(first.pagination?.totalPages ?? 1, MAX_AUTO_PAGES);
   const items = [...first.items];
   for (let page = 2; page <= totalPages; page += 1) {
-    // eslint-disable-next-line no-await-in-loop -- pages must be requested in order
     const next = await loader({ page, limit: 100 });
     items.push(...next.items);
   }

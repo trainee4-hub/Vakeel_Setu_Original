@@ -3,8 +3,9 @@ export const sendTokenCookie = (
   token,
 ) => {
   const isProduction =
-    process.env.NODE_ENV ===
-    'production';
+    typeof globalThis !== 'undefined' && globalThis.process?.env?.NODE_ENV
+      ? globalThis.process.env.NODE_ENV === 'production'
+      : Boolean(import.meta.env?.PROD);
 
   res.cookie(
     'auth_token',

@@ -6,7 +6,6 @@ import {
 } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { formatDurationHuman } from "@/shared/utils/formatDuration";
 import { getSmallImageUrl } from "@shared/utils/imageUtils";
 
 const MotionSection = motion.section;
@@ -195,40 +194,6 @@ const formatISTStartTime = (startAt) => {
       hour12: true,
     }).format(start);
     return startStr;
-  } catch {
-    return "—";
-  }
-};
-
-const formatISTTimeRange = (startAt, endAt, durationMinutes) => {
-  if (!startAt) return "—";
-  try {
-    const start = new Date(startAt);
-    if (Number.isNaN(start.getTime())) return "—";
-    let end = endAt ? new Date(endAt) : null;
-    if (!end && durationMinutes) {
-      end = new Date(start.getTime() + Number(durationMinutes) * 60000);
-    }
-
-    const startStr = new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    }).format(start);
-
-    let endStr = "";
-    if (end && !Number.isNaN(end.getTime())) {
-      endStr = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      }).format(end);
-    }
-
-    const durationSuffix = durationMinutes ? ` · ${formatDurationHuman(durationMinutes, { subHourUnit: "min" })}` : "";
-    return endStr ? `${startStr} – ${endStr}${durationSuffix}` : `${startStr}${durationSuffix}`;
   } catch {
     return "—";
   }

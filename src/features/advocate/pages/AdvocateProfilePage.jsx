@@ -1,12 +1,10 @@
 import { useNavigate, useParams } from "react-router-dom";
 
 import AdvocateProfile from "../components/AdvocateProfile/AdvocateProfile";
-import { useAuth } from "../../auth";
 
 function AdvocateProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   return (
     <div className="bg-slate-50 font-sans text-slate-600 antialiased">

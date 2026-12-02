@@ -519,7 +519,7 @@ const ServiceDetailPage = () => {
                           const hasColon = colonIdx !== -1 && colonIdx < 80;
                           const title = hasColon ? bullet.slice(0, colonIdx).trim() : "";
                           const desc = hasColon ? bullet.slice(colonIdx + 1).trim() : bullet;
-                          const cleanDesc = desc.replace(/^\(?\d+\)?[\.\)]?\s*/, "").replace(/;\s*(and|or)?\s*$/i, "").trim();
+                          const cleanDesc = desc.replace(/^\(?\d+\)?[.)]?\s*/, "").replace(/;\s*(and|or)?\s*$/i, "").trim();
 
                           return (
                             <div

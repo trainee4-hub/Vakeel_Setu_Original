@@ -128,7 +128,7 @@ const MessageConsultations = ({ user, onBack, onFindLawyer }) => {
                 window.clearInterval(poller);
             }
         };
-    }, [API_BASE_URL, selectedConsultationId]);
+    }, [selectedConsultationId]);
 
     useEffect(() => {
         if (!selectedConsultationId || !messagesContainerRef.current) {

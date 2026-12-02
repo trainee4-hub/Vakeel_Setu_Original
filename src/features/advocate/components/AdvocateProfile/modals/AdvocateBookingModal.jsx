@@ -141,6 +141,7 @@ export default function AdvocateBookingModal({
   const [quoteRange, setQuoteRange] = useState(null);
   const [holdExpiredMessage, setHoldExpiredMessage] = useState("");
   const [, setIsQuoteLoading] = useState(false);
+  const [isNonRefundableAgreed, setIsNonRefundableAgreed] = useState(false);
   const quoteTimerRef = useRef(null);
 
   // Reset duration when defaultDuration or initialDurationMinutes changes (e.g. mode changes or card stepper)
@@ -157,6 +158,7 @@ export default function AdvocateBookingModal({
     }
     setQuoteBreakdown(null);
     setQuoteRange(null);
+    setIsNonRefundableAgreed(false);
   }, [defaultDuration, initialDurationMinutes, isExtendable, activeModeObj, isOpen]);
 
   // Range bounds in IST
@@ -959,7 +961,7 @@ export default function AdvocateBookingModal({
     paymentState === PAYMENT_STATES.OPENED ||
     paymentState === PAYMENT_STATES.CONFIRMING;
 
-  const isPayDisabled = !selectedDate || !selectedSlot || isSubmitting;
+  const isPayDisabled = !selectedDate || !selectedSlot || isSubmitting || !isNonRefundableAgreed;
 
   const isOutcomeState =
     paymentState === PAYMENT_STATES.CONFIRMING ||
@@ -1696,7 +1698,24 @@ export default function AdvocateBookingModal({
             REGION 3: FIXED FOOTER (Pinned to bottom, Pay button always visible)
         ────────────────────────────────────────────────────────────── */}
         {!isOutcomeState && (
-          <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 bg-white shrink-0 space-y-2 shadow-xs">
+          <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 bg-white shrink-0 space-y-2.5 shadow-xs">
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 space-y-1.5">
+              <p className="text-[11px] leading-4 text-slate-500">
+                Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
+              </p>
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isNonRefundableAgreed}
+                  onChange={(e) => setIsNonRefundableAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-amber-500 focus:ring-amber-500 cursor-pointer"
+                />
+                <span className="text-xs leading-4 font-medium text-slate-700">
+                  I agree to the terms of service and understand that the consultation fee is non-refundable once the booking is confirmed.
+                </span>
+              </label>
+            </div>
+
             <button
               type="button"
               id="pay-advocate-booking-btn"

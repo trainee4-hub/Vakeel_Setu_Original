@@ -18,7 +18,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { useAuth, OtpInput } from "../../auth";
 import {
@@ -143,6 +142,7 @@ function InfoRow({
 
 function SettingTab({
   active,
+  // eslint-disable-next-line no-unused-vars
   Icon,
   label,
   onClick,
@@ -183,8 +183,6 @@ function DeleteAccountModal({
   advocate,
   onClose,
 }) {
-  const navigate = useNavigate();
-
   const [
     modalStep,
     setModalStep,

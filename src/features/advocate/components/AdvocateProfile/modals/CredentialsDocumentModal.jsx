@@ -138,7 +138,7 @@ export default function CredentialsDocumentModal({
               }`}
             >
               <Award className="h-3.5 w-3.5 text-amber-600" />
-              <span>Empanelment Certificate</span>
+              <span>Registration Certificate</span>
             </button>
 
             <button
@@ -151,7 +151,7 @@ export default function CredentialsDocumentModal({
               }`}
             >
               <FileText className="h-3.5 w-3.5 text-amber-600" />
-              <span>Partnership Agreement</span>
+              <span>Agreement</span>
             </button>
 
             <button
@@ -164,7 +164,7 @@ export default function CredentialsDocumentModal({
               }`}
             >
               <CreditCard className="h-3.5 w-3.5 text-amber-600" />
-              <span>Digital Advocate ID</span>
+              <span>Advocate ID Card</span>
             </button>
           </div>
         </div>

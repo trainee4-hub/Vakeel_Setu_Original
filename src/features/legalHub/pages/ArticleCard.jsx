@@ -24,7 +24,6 @@ const ARTICLE_ICONS = {
 };
 
 const ArticleCard = ({
-  id,
   slug,
   title,
   description,
@@ -32,7 +31,6 @@ const ArticleCard = ({
   heading,
   date,
   writtenBy,
-  metaDescription,
   icon = "article",
 }) => {
   const navigate = useNavigate();

@@ -192,21 +192,6 @@ const ForgotPasswordPage = () => {
     }
   };
 
-  // =========================
-  // GO BACK
-  // =========================
-  const handleBack = () => {
-    setError("");
-    setSuccess("");
-
-    if (step === 1) {
-      navigate("/login");
-      return;
-    }
-
-    setStep((prev) => prev - 1);
-  };
-
   return (
     <div className="min-h-screen bg-slate-50">
 

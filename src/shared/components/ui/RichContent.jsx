@@ -7,6 +7,7 @@ import { looksLikeHtml, sanitizeRichHtml } from "../../utils/richText";
  *   - legacy plain text          → rendered as text, line breaks preserved
  * Never renders unsanitised HTML.
  */
+// eslint-disable-next-line no-unused-vars
 export default function RichContent({ value, className = "", as: Tag = "div" }) {
   const html = useMemo(() => (looksLikeHtml(value) ? sanitizeRichHtml(value) : null), [value]);
 

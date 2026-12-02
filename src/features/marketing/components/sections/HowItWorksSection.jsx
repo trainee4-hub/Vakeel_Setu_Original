@@ -59,6 +59,7 @@ const HowItWorksSection = ({
 
   useEffect(() => {
     if (premiumAdvocates.length <= 1) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPremiumIndex(0);
       return undefined;
     }

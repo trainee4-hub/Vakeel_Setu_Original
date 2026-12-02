@@ -29,7 +29,7 @@ export default function WithdrawalModal({
   const [bankName, setBankName] = useState("");
 
   const [savedAccount, setSavedAccount] = useState(null);
-  const [loadingSaved, setLoadingSaved] = useState(false);
+  const [, setLoadingSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);

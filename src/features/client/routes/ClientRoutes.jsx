@@ -13,6 +13,7 @@ import {
 } from "../index";
 import { MyHelpRequestsPage, MyHelpRequestDetailPage } from "../../helpRequests";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const USER_ROLES = ["user", "client", "citizen"];
 
 /**

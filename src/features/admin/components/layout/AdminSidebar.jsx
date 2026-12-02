@@ -77,6 +77,7 @@ export default function AdminSidebar({ user, onNavigate, onSignOut, signingOut =
         setOpenGroups((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
       }
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   const toggleGroup = (key) => {

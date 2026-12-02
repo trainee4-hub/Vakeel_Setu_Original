@@ -3,7 +3,6 @@ import React, {
   useEffect,
   // useMemo,
   useState,
-  useRef,
 } from "react";
 import {
   useNavigate,
@@ -108,18 +107,6 @@ const getGreeting = () => {
   if (hour < 17) return "Good Afternoon";
 
   return "Good Evening";
-};
-
-const getFirstValue = (source, keys, fallback = null) => {
-  for (const key of keys) {
-    const value = source?.[key];
-
-    if (value !== undefined && value !== null) {
-      return value;
-    }
-  }
-
-  return fallback;
 };
 
 const hasObjectValues = (value) =>
@@ -456,7 +443,6 @@ const SectionHeading = ({
 
 const WelcomeSection = ({
   advocate,
-  onNotifications,
   isAdminApproved,
   verificationLoading,
   isOnline = false,
@@ -1139,7 +1125,6 @@ const MembershipCard = ({
 ============================================================================ */
 
 const QuickActions = ({
-  membershipActive,
   bookingsCount = 0,
   teamMatesCount = 0,
   articlesCount = 0,
@@ -1342,7 +1327,7 @@ const RecentActivity = ({
                       )}
 
                       {/* Mobile Fee */}
-                      {Boolean(item?.fee && Number.isFinite(Number(item.fee))) ? (
+                      {item?.fee && Number.isFinite(Number(item.fee)) ? (
                         <span className="inline-block sm:hidden font-mono text-[11px] font-black text-slate-900">
                           • ₹{Number(item.fee).toLocaleString("en-IN")}
                         </span>
@@ -1352,7 +1337,7 @@ const RecentActivity = ({
 
                   <div className="flex shrink-0 items-center gap-3">
                     {/* Consultation Fee badge if present */}
-                    {Boolean(item?.fee && Number.isFinite(Number(item.fee))) ? (
+                    {item?.fee && Number.isFinite(Number(item.fee)) ? (
                       <span className="hidden font-mono text-xs font-black text-slate-800 sm:inline-block">
                         ₹{Number(item.fee).toLocaleString("en-IN")}
                       </span>
@@ -1562,7 +1547,7 @@ const ArticleReaderModal = ({ article, onClose }) => {
             </span>
             <h2 className="mt-3 text-xl font-extrabold text-slate-950">{article.title}</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Published on {formatShortDate(article.createdAt || Date.now())}
+              Published on {article.createdAt ? formatShortDate(article.createdAt) : "Recently"}
             </p>
           </div>
           <button
@@ -1598,8 +1583,6 @@ const ArticleReaderModal = ({ article, onClose }) => {
 
 const ArticlesSection = ({
   articles,
-  membershipActive,
-  onMembership,
   onArticles,
   onAddArticle,
   onSelectArticle,
@@ -1662,7 +1645,7 @@ const ArticlesSection = ({
                         <span>•</span>
 
                         <span>
-                          {formatShortDate(article?.createdAt || Date.now())}
+                          {article?.createdAt ? formatShortDate(article.createdAt) : "Recently"}
                         </span>
 
                         {article?.views !==
@@ -3545,7 +3528,7 @@ export default function AdvocateDashboard() {
                   membershipActive
                 }
                 bookingsCount={
-                  counts?.ALL ?? (appointments?.length || 0)
+                  counts?.ALL ?? (displayUpcoming?.length || 0)
                 }
                 teamMatesCount={
                   safeTeamMates.length
@@ -3631,7 +3614,7 @@ export default function AdvocateDashboard() {
                   counts
                 }
                 totalRequests={
-                  counts?.ALL ?? (appointments?.length || 0)
+                  counts?.ALL ?? (displayUpcoming?.length || 0)
                 }
                 onProfile={
                   handleProfile

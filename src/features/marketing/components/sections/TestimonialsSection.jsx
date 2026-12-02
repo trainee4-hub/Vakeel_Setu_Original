@@ -15,7 +15,7 @@ const TestimonialsSection = () => {
             Trusted by Users & Corporations
           </h2>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
             {TESTIMONIALS.map((testimonial) => (
               <div
                 key={testimonial.author}

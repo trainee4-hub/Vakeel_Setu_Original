@@ -89,7 +89,6 @@ export default function UserLocationModal({
   officeLng,
   officeLocation,
   onConfirmLocation,
-  onSkip,
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -120,6 +119,7 @@ export default function UserLocationModal({
       : null;
   }, [officeLat, officeLng]);
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const resolvedOffice = useMemo(() => {
     if (directOffice) return directOffice;
     if (geocodedOffice) return geocodedOffice;
@@ -156,7 +156,9 @@ export default function UserLocationModal({
         }
       });
     } else {
-      setResolvingOffice(false);
+      Promise.resolve().then(() => {
+        if (!cancelled) setResolvingOffice(false);
+      });
     }
 
     return () => {

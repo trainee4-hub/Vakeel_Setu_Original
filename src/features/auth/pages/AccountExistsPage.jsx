@@ -29,10 +29,6 @@ const AccountExistsPage = ({
     ? "/login"
     : "/login";
 
-  const signupPath = isAdvocate
-    ? "/advocate-signup"
-    : "/signup";
-
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f8fafc] px-4 py-10">
       {/* BACKGROUND */}

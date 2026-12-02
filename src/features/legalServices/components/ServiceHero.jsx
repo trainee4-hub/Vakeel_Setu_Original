@@ -25,7 +25,6 @@ const TRUST_ICON_MAP = {
 
 const ServiceHero = ({
   title,
-  h1,
   shortIntro,
   categoryTitle,
   categorySlug,

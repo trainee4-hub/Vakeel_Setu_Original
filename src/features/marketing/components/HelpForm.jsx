@@ -63,6 +63,7 @@ const HelpForm = ({ className = "" }) => {
       email: prev.email || prefilled.email,
       phone: prev.phone || prefilled.phone,
     }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, user]);
 
   const [errors, setErrors] = useState({
@@ -216,7 +217,7 @@ const HelpForm = ({ className = "" }) => {
 
   return (
     <section className={`w-full ${className}`}>
-      <div className="w-full sm:py-10 lg:py-10">
+      <div className="w-full py-10 pb-12 sm:py-12 lg:py-10">
         <div
           className="
             w-full

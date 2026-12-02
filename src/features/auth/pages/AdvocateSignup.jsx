@@ -10,7 +10,7 @@ const AdvocateSignup = () => {
   const navigate = useNavigate()
   const { advocateData, setAdvocateData } = useAdvocateSignup()
   const formRef = useRef(null)
-  const [formValid, setFormValid] = useState(false)
+  const [, setFormValid] = useState(false)
   const [attemptedContinue, setAttemptedContinue] = useState(false)
   const [formValues, setFormValues] = useState({
     fullName: advocateData.fullName || '',
@@ -64,6 +64,7 @@ const AdvocateSignup = () => {
         setSelectedLocationCodes({ countryCode, stateCode })
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Phone OTP states
@@ -182,7 +183,8 @@ const AdvocateSignup = () => {
         })
       })
 
-      if (!updateData.success) {
+      const updateData = await updateResponse.json().catch(() => ({}))
+      if (!updateResponse.ok || !updateData.success) {
         throw new Error(updateData.message || 'Failed to update profile URL')
       }
 

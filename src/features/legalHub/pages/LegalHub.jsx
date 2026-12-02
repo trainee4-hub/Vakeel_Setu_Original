@@ -48,22 +48,6 @@ const loadGuides = () =>
    HELPERS
 ============================================================ */
 
-const toPlainText = (value) =>
-  String(value || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const excerpt = (value, max = 160) => {
-  const text = toPlainText(value);
-
-  if (text.length <= max) return text;
-
-  return `${text
-    .slice(0, max)
-    .replace(/\s+\S*$/, "")}…`;
-};
-
 /** Derived from the real body, not hardcoded. HTML-aware. */
 const readingTime = (value) => {
   const words = richTextToPlain(value)
@@ -97,6 +81,7 @@ const useSection = (loader) => {
   useEffect(() => {
     let cancelled = false;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState((previous) => ({
       ...previous,
       loading: true,

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import LegalSectionExplorer from "../components/LegalSectionExplorer";
 import { bnsSectionsApi } from "../services/legalSectionsApi";
@@ -24,7 +24,6 @@ const NOTABLE_PROVISIONS = [
 ];
 
 const BNS = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {

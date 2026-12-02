@@ -75,10 +75,14 @@ export const setAuthToken = (token) => {
   if (!token) {
     try {
       window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-    } catch {}
+    } catch {
+      // ignore
+    }
     try {
       window.localStorage.removeItem(AUTH_TOKEN_KEY);
-    } catch {}
+    } catch {
+      // ignore
+    }
     return;
   }
 
@@ -99,10 +103,14 @@ export const clearAuthToken = () => {
   if (!hasWindow()) return;
   try {
     window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  } catch {}
+  } catch {
+    // ignore
+  }
   try {
     window.localStorage.removeItem(AUTH_TOKEN_KEY);
-  } catch {}
+  } catch {
+    // ignore
+  }
 };
 
 /**

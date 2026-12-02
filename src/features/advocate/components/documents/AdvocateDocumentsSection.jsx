@@ -181,7 +181,7 @@ export default function AdvocateDocumentsSection({
           return (
             <div
               key={field.key}
-              className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+              className={`flex h-full flex-col rounded-2xl border p-4 transition-all ${
                 errorMsg
                   ? "border-rose-300 bg-rose-50/40"
                   : isUploaded
@@ -189,16 +189,16 @@ export default function AdvocateDocumentsSection({
                     : "border-slate-200 bg-slate-50/60"
               }`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+              <div className="flex flex-1 flex-col">
+                <div className="flex items-start justify-between gap-2 sm:min-h-[3.25rem]">
+                  <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-900">
                       {field.label}
                       {!readOnly && canChange && (
                         <span className="ml-1 text-rose-500">*</span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
                       {field.helper}
                     </p>
                   </div>
@@ -234,32 +234,37 @@ export default function AdvocateDocumentsSection({
                       </span>
                     </button>
                   ) : (
-                    <div className="flex h-32 w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/80 text-center px-3">
-                      <FiUploadCloud className="text-2xl text-slate-400" />
+                    <div className="flex h-36 w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/80 text-center px-3">
+                      {canChange ? (
+                        <FiUploadCloud className="text-2xl text-slate-400" />
+                      ) : (
+                        <FiFileText className="text-2xl text-slate-300" />
+                      )}
                       <p className="mt-1.5 text-xs font-semibold text-slate-500">
-                        {readOnly ? "Not uploaded" : "No photo uploaded yet"}
+                        {canChange ? "No photo uploaded yet" : "Not uploaded"}
                       </p>
                     </div>
                   )}
                 </div>
 
                 {doc.uploaded && doc.uploadedAt && (
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
                     <FiCheckCircle className="shrink-0" />
                     Uploaded on {formatDocDate(doc.uploadedAt)}
                   </p>
                 )}
 
                 {errorMsg && (
-                  <p className="mt-2 flex items-start gap-1.5 text-xs font-semibold text-rose-600">
+                  <p className="mt-2.5 flex items-start gap-1.5 text-xs font-semibold text-rose-600">
                     <FiAlertCircle className="mt-0.5 shrink-0" />
                     <span>{errorMsg}</span>
                   </p>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              {/* Action Buttons (only rendered when there is at least one button) */}
+              {(isUploaded || canChange) && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 pt-1">
                 {isUploaded && (
                   <button
                     type="button"
@@ -312,7 +317,8 @@ export default function AdvocateDocumentsSection({
                     </button>
                   </>
                 )}
-              </div>
+                </div>
+              )}
             </div>
           );
         })}

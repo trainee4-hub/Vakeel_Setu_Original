@@ -132,6 +132,14 @@ const FloatingConsultant = () => {
     setModalOpen,
   ] = useState(false);
 
+  const [isNonRefundableAgreed, setIsNonRefundableAgreed] = useState(false);
+
+  useEffect(() => {
+    if (!modalOpen) {
+      setIsNonRefundableAgreed(false);
+    }
+  }, [modalOpen]);
+
   const [
     messageIndex,
     setMessageIndex,
@@ -1086,12 +1094,33 @@ const FloatingConsultant = () => {
                   )}
 
                   {/* =================================================
+                      NON-REFUNDABLE AGREEMENT
+                  ================================================== */}
+
+                  <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 space-y-1.5">
+                    <p className="text-[11px] leading-4 text-slate-500">
+                      Consultation fees are strictly non-refundable once booked. Please ensure your availability before proceeding with payment.
+                    </p>
+                    <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={isNonRefundableAgreed}
+                        onChange={(e) => setIsNonRefundableAgreed(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-amber-500 focus:ring-amber-500 cursor-pointer"
+                      />
+                      <span className="text-xs leading-4 font-medium text-slate-700">
+                        I agree to the terms of service and understand that the consultation fee is non-refundable once the booking is confirmed.
+                      </span>
+                    </label>
+                  </div>
+
+                  {/* =================================================
                       BOOK / PAY BUTTON
                   ================================================== */}
 
                   <button
                     type="submit"
-                    disabled={paymentsEnabled ? isPayDisabled : loading}
+                    disabled={(paymentsEnabled ? isPayDisabled : loading) || !isNonRefundableAgreed}
                     className="
                       mt-4
                       flex

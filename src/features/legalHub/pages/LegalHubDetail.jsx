@@ -440,6 +440,7 @@ const DetailSkeleton = () => (
 );
 
 const NotFound = ({
+  // eslint-disable-next-line no-unused-vars
   Icon,
   title,
   message,

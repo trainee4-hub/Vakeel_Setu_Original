@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import PageHeader from "@shared/components/ui/PageHeader";
 import ConfirmModal from "@shared/components/ui/ConfirmModal";
 import { ErrorState } from "@shared/components/feedback/ErrorState";
@@ -28,7 +28,6 @@ import {
 
 export default function WithdrawalDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const toast = useToast();
   const { has } = useAdminAuth();
 
@@ -181,7 +180,6 @@ export default function WithdrawalDetail() {
   const isRequested = st === "REQUESTED";
   const isApproved = st === "APPROVED";
   const isPaid = st === "PAID";
-  const isRejected = st === "REJECTED";
 
   const bank = withdrawal.bank || {};
   const adv = withdrawal.advocate || {};

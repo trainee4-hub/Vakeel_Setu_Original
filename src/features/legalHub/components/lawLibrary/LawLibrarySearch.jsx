@@ -108,6 +108,7 @@ export default function LawLibrarySearch({
 
   useEffect(() => {
     if (!active) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([]);
       setError(null);
       setLoading(false);

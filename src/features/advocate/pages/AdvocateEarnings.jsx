@@ -83,7 +83,7 @@ export default function AdvocateEarnings() {
         if (res?.pagination) {
           setWithdrawalPagination(res.pagination);
         }
-      } catch (err) {
+      } catch {
         // Silently handled or displayed in tab
       }
     },

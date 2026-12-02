@@ -49,6 +49,7 @@ const Footer = () => {
       // ignore
     }
     if (shouldOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsFeedbackOpen(true);
     }
   }, [location.state, location.pathname, isLoggedIn]);
@@ -133,7 +134,7 @@ const Footer = () => {
         {/* =================================================
             CTA
         ================================================= */}
-        <div className="pt-8">
+        <div className="pt-10 sm:pt-10 lg:pt-8">
           <div
             className="
               group
@@ -295,21 +296,23 @@ const Footer = () => {
         <div
           className="
             grid
-            grid-cols-1
-            gap-10
-            py-12
+            grid-cols-2
+            gap-x-6
+            gap-y-8
+            py-10
             sm:grid-cols-2
             sm:gap-x-12
             sm:gap-y-10
             lg:grid-cols-[2.2fr_1fr_1fr_1.15fr]
             lg:gap-x-14
             lg:gap-y-0
+            lg:py-12
           "
         >
           {/* =================================================
               BRAND
           ================================================= */}
-          <div className="min-w-0">
+          <div className="col-span-2 min-w-0 lg:col-span-1">
             {/* BRAND LOGO */}
             <Link
               to="/"
@@ -366,8 +369,8 @@ const Footer = () => {
                     text-white
                   "
                 >
-                  Advocate
-                  <span className="text-amber-500">Connect</span>
+                  Vakeel
+                  <span className="text-amber-500">Setu</span>
                 </h3>
 
                 <p
@@ -421,6 +424,9 @@ const Footer = () => {
               PLATFORM
           ================================================= */}
           <div className="min-w-0">
+            <div className="lg:hidden">
+              <FooterHeading icon={FiGrid}>Platform</FooterHeading>
+            </div>
             <FooterNav ariaLabel="Platform">
               <FooterLink
                 label="Home"
@@ -458,6 +464,9 @@ const Footer = () => {
               RESOURCES
           ================================================= */}
           <div className="min-w-0">
+            <div className="lg:hidden">
+              <FooterHeading icon={FiBookmark}>Resources</FooterHeading>
+            </div>
             <FooterNav ariaLabel="Resources">
               <FooterLink
                 label="Rights"
@@ -494,7 +503,10 @@ const Footer = () => {
           {/* =================================================
               LEGAL & SUPPORT
           ================================================= */}
-          <div className="min-w-0">
+          <div className="col-span-2 min-w-0 lg:col-span-1">
+            <div className="lg:hidden">
+              <FooterHeading icon={FiLifeBuoy}>Legal & Support</FooterHeading>
+            </div>
             <FooterNav ariaLabel="Legal and Support">
               <FooterLink
                 label="Privacy Policy"
@@ -523,7 +535,8 @@ const Footer = () => {
                 mt-3
                 flex
                 w-full
-                max-w-[210px]
+                sm:max-w-[220px]
+                lg:max-w-[210px]
                 items-center
                 gap-2.5
                 rounded-lg
@@ -623,16 +636,18 @@ const Footer = () => {
         >
           <p
             className="
-              text-[10px]
+              text-xs
               font-medium
-              text-slate-500
+              text-slate-400
               text-center
               transition-colors
               duration-300
               sm:text-left
+              lg:text-[10px]
+              lg:text-slate-500
             "
           >
-            © {currentYear} AdvocateConnect. All rights reserved.
+            © {currentYear} VakeelSetu. All rights reserved.
           </p>
 
           <div
@@ -640,9 +655,11 @@ const Footer = () => {
               flex
               items-center
               gap-1.5
-              text-[10px]
+              text-xs
               font-medium
-              text-slate-500
+              text-slate-400
+              lg:text-[10px]
+              lg:text-slate-500
             "
           >
             <span

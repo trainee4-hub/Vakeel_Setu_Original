@@ -298,7 +298,7 @@ const AdvocateProfile = ({
     }
 
     setIsAdvocateBookingModalOpen(true);
-  }, [isOnline, isLoggedIn, advocateId, advocate, selectedBookingMode, navigate, location.pathname]);
+  }, [isOnline, isLoggedIn, advocateId, advocate, selectedBookingMode, navigate, location.pathname, location.search]);
 
   const handleLocationConfirmed = useCallback((details) => {
     setTravelDetails(details);

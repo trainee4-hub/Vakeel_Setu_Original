@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   Scale,
@@ -73,7 +73,7 @@ export default function AdvocateTestPage() {
   });
 
   // Test Data
-  const [attemptId, setAttemptId] = useState("");
+  const [, setAttemptId] = useState("");
   const [questions, setQuestions] = useState([]);
   const [selectedAnswers, setSelectedAnswers] = useState({}); // { [index]: "A" | "B" | "C" | "D" }
   const [currentQIndex, setCurrentQIndex] = useState(() => {
@@ -189,6 +189,7 @@ export default function AdvocateTestPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, rules.minutes]);
 
   /* =========================================================================
@@ -215,6 +216,7 @@ export default function AdvocateTestPage() {
 
       return () => clearInterval(timerIntervalRef.current);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, remainingSeconds]);
 
   /* =========================================================================
@@ -251,7 +253,9 @@ export default function AdvocateTestPage() {
         try {
           sessionStorage.setItem("vks_test_bar_id", barCouncilId);
           sessionStorage.setItem("vks_test_phone", cleanPhone);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
 
       if (res?.status === "READY") {
@@ -380,7 +384,7 @@ export default function AdvocateTestPage() {
   /* =========================================================================
      SUBMIT TEST
   ========================================================================= */
-  const handleFinalSubmit = async (auto = false) => {
+  const handleFinalSubmit = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setSubmitError("");

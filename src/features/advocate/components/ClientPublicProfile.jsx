@@ -1,6 +1,7 @@
 import React from 'react';
 
 const ClientPublicProfile = ({ user, onBack }) => {
+    const [fallbackTimestamp] = React.useState(() => Date.now());
     if (!user) return null;
 
     // Derived data
@@ -9,7 +10,7 @@ const ClientPublicProfile = ({ user, onBack }) => {
         ? `${user.location.city || ''}${user.location.city && user.location.state ? ', ' : ''}${user.location.state || ''}`
         : 'India'; // Default to a cleaner country fallback or just 'India' if nothing specific
 
-    const memberSince = new Date(user.createdAt || Date.now()).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    const memberSince = new Date(user.createdAt || fallbackTimestamp).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
     // Use passed consultationCount if available (from dashboard calculation), otherwise fallback to array length
     const consultationCount = typeof user.consultationCount === 'number' ? user.consultationCount : (user.consultations?.length || 0);

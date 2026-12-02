@@ -1,4 +1,4 @@
-import { adminRequest, extractList, normalizePagination, paginateResponse } from "../../utils/adminUtils";
+import { adminRequest, extractList, paginateResponse } from "../../utils/adminUtils";
 
 /**
  * GET /api/admin/advocate-bookings

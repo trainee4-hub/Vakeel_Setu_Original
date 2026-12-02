@@ -39,8 +39,8 @@ export default function WithdrawalsList() {
 
   const [status, setStatus] = useState("REQUESTED");
   const [search, setSearch] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate] = useState("");
+  const [toDate] = useState("");
   const [page, setPage] = useState(1);
   const [limit] = useState(15);
 
@@ -314,7 +314,6 @@ export default function WithdrawalsList() {
                   const isPaid = st === "PAID";
                   const isApproved = st === "APPROVED";
                   const isRequested = st === "REQUESTED";
-                  const isRejected = st === "REJECTED";
 
                   const hasNewBank = item.flags?.bankAccountChanged;
                   const hasNameMismatch = item.flags?.holderNameMatches === false;

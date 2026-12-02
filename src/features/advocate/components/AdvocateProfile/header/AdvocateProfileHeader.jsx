@@ -17,7 +17,6 @@ import SaveLawyerButton from "./SaveLawyerButton";
 import StarRating from "../common/StarRating";
 import {
   formatPracticeArea,
-  formatTagLabel,
 } from "../utils/advocateProfileUtils";
 import { getMediumImageUrl } from "@shared/utils/imageUtils";
 

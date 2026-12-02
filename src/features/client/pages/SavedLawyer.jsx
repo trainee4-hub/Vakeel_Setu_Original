@@ -17,7 +17,6 @@ import { HiOutlineSparkles } from "react-icons/hi2";
 
 import {
   AnimatePresence,
-  motion,
 } from "framer-motion";
 
 import { AdvocateCard } from "../../advocate";
@@ -41,42 +40,6 @@ const pageVariants = {
     transition: {
       duration: 0.45,
       ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.07,
-      delayChildren: 0.08,
-    },
-  },
-};
-
-const cardVariants = {
-  hidden: {
-    opacity: 0,
-    y: 28,
-    scale: 0.97,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -12,
-    scale: 0.94,
-    transition: {
-      duration: 0.25,
-      ease: "easeInOut",
     },
   },
 };

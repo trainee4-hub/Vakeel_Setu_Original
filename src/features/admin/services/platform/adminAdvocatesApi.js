@@ -1,5 +1,5 @@
 import { apiRequest } from "@shared/services/apiClient";
-import { adminRequest, extractList, extractRecord, idPath, normalizePagination, paginateResponse } from "../../utils/adminUtils";
+import { adminRequest, extractList, extractRecord, idPath, paginateResponse } from "../../utils/adminUtils";
 
 /**
  * GET /api/admin/advocates

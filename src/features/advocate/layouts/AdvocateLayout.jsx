@@ -6,7 +6,6 @@ import {
 } from "react-router-dom";
 import {
   AnimatePresence,
-  motion,
 } from "framer-motion";
 import { X } from "lucide-react";
 

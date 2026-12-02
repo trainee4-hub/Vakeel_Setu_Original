@@ -186,6 +186,7 @@ const Navbar = () => {
   };
 
   return (
+    <>
     <header className="fixed inset-x-0 top-0 z-[100] w-full border-b border-slate-200/80 bg-white/95 sm:backdrop-blur-md shadow-xs will-change-transform transform-gpu">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* ===============================================================
@@ -666,121 +667,159 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* ===============================================================
-            MOBILE MENU
-        =============================================================== */}
+      </div>
 
-        {mobileMenu && (
-          <div className="pb-4 lg:hidden max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
-            <div className="space-y-1 rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-lg">
-              {/* Home */}
-              <Link
-                to="/"
-                onClick={handleMobileNavigation}
-                className={`block w-full rounded-xl px-4 py-3 text-sm font-semibold ${isActive("/")
-                    ? "bg-white text-amber-600"
-                    : "text-slate-700 hover:bg-white"
+      {/* User / Client Feedback Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        isLoggedIn={loggedIn}
+        user={user}
+        token={token}
+      />
+    </header>
+
+    {/* ===============================================================
+        MOBILE MENU (BACKDROP + FLOATING CARD)
+    =============================================================== */}
+    {mobileMenu && (
+      <>
+        <div
+          className="fixed inset-0 top-20 z-[90] bg-slate-950/35 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMobileMenu(false)}
+          aria-hidden="true"
+        />
+        <div className="fixed inset-x-0 top-20 z-[95] mx-auto max-w-7xl px-4 pt-3 pb-4 sm:px-6 lg:hidden max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain pointer-events-none">
+          <div className="pointer-events-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-xl shadow-slate-900/10">
+                {/* Home */}
+                <Link
+                  to="/"
+                  onClick={handleMobileNavigation}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive("/")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
                   }`}
-              >
-                Home
-              </Link>
+                >
+                  Home
+                </Link>
 
-              {/* Find Lawyer */}
-              <Link
-                to="/find-lawyer"
-                onClick={handleMobileNavigation}
-                className={`block w-full rounded-xl px-4 py-3 text-sm font-semibold ${isActive("/find-lawyer")
-                    ? "bg-white text-amber-600"
-                    : "text-slate-700 hover:bg-white"
+                {/* Find Lawyer */}
+                <Link
+                  to="/find-lawyer"
+                  onClick={handleMobileNavigation}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive("/find-lawyer")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
                   }`}
-              >
-                Find Lawyer
-              </Link>
+                >
+                  Find Lawyer
+                </Link>
 
-              {/* Legal Hub - Public */}
-              <Link
-                to="/legal-hub"
-                onClick={handleMobileNavigation}
-                className={`block w-full rounded-xl px-4 py-3 text-sm font-semibold ${isActive("/legal-hub")
-                    ? "bg-white text-amber-600"
-                    : "text-slate-700 hover:bg-white"
+                {/* Legal Hub - Public */}
+                <Link
+                  to="/legal-hub"
+                  onClick={handleMobileNavigation}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive("/legal-hub")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
                   }`}
-              >
-                Legal Hub
-              </Link>
+                >
+                  Legal Hub
+                </Link>
 
-              {/* Legal Assistant - Protected */}
-              <button
-                type="button"
-                onClick={() => handleProtectedNavigation("/legal-assistant")}
-                className="block w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-white"
-              >
-                Legal Assistant
-              </button>
+                {/* Legal Assistant - Protected */}
+                <button
+                  type="button"
+                  onClick={() => handleProtectedNavigation("/legal-assistant")}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    isActive("/legal-assistant")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  Legal Assistant
+                </button>
 
-              {/* Legal Services - Mega / Mobile */}
-              <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3">
-                  <Link
-                    to="/legal-services"
-                    onClick={handleMobileNavigation}
-                    className={`text-sm font-semibold ${
+                {/* Legal Services - Mega / Mobile */}
+                <div className="rounded-xl overflow-hidden">
+                  <div
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ${
                       isActive("/legal-services")
-                        ? "text-amber-600 font-bold"
-                        : "text-slate-700"
+                        ? "bg-amber-50 text-amber-700"
+                        : "hover:bg-slate-50"
                     }`}
                   >
-                   Services
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setMobileLegalServicesOpen((prev) => !prev)}
-                    className="p-1 text-slate-500 hover:text-amber-600"
-                    aria-label="Toggle Legal Services sub-menu"
-                  >
-                    <IoChevronDown
-                      className={`text-base transition-transform duration-200 ${
-                        mobileLegalServicesOpen ? "rotate-180 text-amber-600" : ""
+                    <Link
+                      to="/legal-services"
+                      onClick={handleMobileNavigation}
+                      className={`text-sm font-semibold ${
+                        isActive("/legal-services")
+                          ? "text-amber-700 font-bold"
+                          : "text-slate-700"
                       }`}
-                    />
-                  </button>
-                </div>
-                {mobileLegalServicesOpen && (
-                  <div className="border-t border-slate-200 bg-white px-3 py-2 space-y-1 max-h-60 overflow-y-auto">
-                    {LEGAL_SERVICES_CATEGORIES.map((c) => (
-                      <Link
-                        key={c.slug}
-                        to={`/legal-services/${c.slug}`}
-                        onClick={handleMobileNavigation}
-                        className="block rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-amber-50 hover:text-amber-700"
-                      >
-                        <span className="font-bold text-slate-400 mr-1.5">
-                          {c.number}.
-                        </span>
-                        {c.title}
-                      </Link>
-                    ))}
+                    >
+                      Services
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setMobileLegalServicesOpen((prev) => !prev)}
+                      className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-amber-600"
+                      aria-label="Toggle Legal Services sub-menu"
+                    >
+                      <IoChevronDown
+                        className={`text-base transition-transform duration-200 ${
+                          mobileLegalServicesOpen ? "rotate-180 text-amber-600" : ""
+                        }`}
+                      />
+                    </button>
                   </div>
-                )}
-              </div>
+                  {mobileLegalServicesOpen && (
+                    <div className="mt-1 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 space-y-1 max-h-60 overflow-y-auto">
+                      {LEGAL_SERVICES_CATEGORIES.map((c) => (
+                        <Link
+                          key={c.slug}
+                          to={`/legal-services/${c.slug}`}
+                          onClick={handleMobileNavigation}
+                          className="block rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-white hover:text-amber-700"
+                        >
+                          <span className="font-bold text-slate-400 mr-1.5">
+                            {c.number}.
+                          </span>
+                          {c.title}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-              {/* My Bookings - Protected */}
-              <button
-                type="button"
-                onClick={() => handleProtectedNavigation("/bookings")}
-                className="block w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-white"
-              >
-                My Bookings
-              </button>
+                {/* My Bookings - Protected */}
+                <button
+                  type="button"
+                  onClick={() => handleProtectedNavigation("/bookings")}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    isActive("/bookings")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  My Bookings
+                </button>
 
-              {/* My Payments - Protected */}
-              <button
-                type="button"
-                onClick={() => handleProtectedNavigation("/payments")}
-                className="block w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-white"
-              >
-                My Payments
-              </button>
+                {/* My Payments - Protected */}
+                <button
+                  type="button"
+                  onClick={() => handleProtectedNavigation("/payments")}
+                  className={`block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    isActive("/payments")
+                      ? "bg-amber-50 text-amber-700"
+                      : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  My Payments
+                </button>
 
 
               <div className="my-2 h-px bg-slate-200" />
@@ -938,18 +977,9 @@ const Navbar = () => {
               )}
             </div>
           </div>
-        )}
-      </div>
-
-      {/* User / Client Feedback Modal */}
-      <FeedbackModal
-        isOpen={isFeedbackOpen}
-        onClose={() => setIsFeedbackOpen(false)}
-        isLoggedIn={loggedIn}
-        user={user}
-        token={token}
-      />
-    </header>
+      </>
+    )}
+    </>
   );
 };
 

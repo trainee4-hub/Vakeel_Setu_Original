@@ -224,14 +224,18 @@ const LanguageTranslator = ({
                   if (typeof obj[k]?.restore === "function") {
                     try {
                       obj[k].restore();
-                    } catch (_) {}
+                    } catch {
+                      // ignore
+                    }
                   }
                 });
               }
             }
           });
         }
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
 
       // 2. Trigger Google Translate's native restore button inside iframe
       const clickRestoreInIframe = () => {
@@ -262,7 +266,9 @@ const LanguageTranslator = ({
                 }
               }
             }
-          } catch (_) {}
+          } catch {
+            // ignore
+          }
         }
         return false;
       };

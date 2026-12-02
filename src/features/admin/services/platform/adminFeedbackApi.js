@@ -1,4 +1,4 @@
-import { adminRequest, extractList, idPath, normalizePagination, paginateResponse } from "../../utils/adminUtils";
+import { adminRequest, extractList, idPath, paginateResponse } from "../../utils/adminUtils";
 
 /**
  * GET /api/admin/feedback

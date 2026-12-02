@@ -39,7 +39,6 @@ import {
   getPaymentStatusLabel,
   getAdvocateBookingTitle,
   getConsultancyBookingTitle,
-  getBookingDisplayTitle,
   getAdvocateAvatarData,
 } from "../utils/paymentUtils";
 import {
@@ -1287,11 +1286,11 @@ function AdvocateBookingDetailView({ booking, onOpenReceipt }) {
 
 function PrintableReceiptModal({ booking, user: userProp, onClose }) {
   const { user: authUser } = useAuth();
-  const currentUser = userProp || authUser || {};
 
   const receiptData = useMemo(() => {
+    const currentUser = userProp || authUser || {};
     return buildReceiptData(booking, currentUser);
-  }, [booking, currentUser]);
+  }, [booking, userProp, authUser]);
 
   const receiptHtml = useMemo(() => {
     if (!receiptData) return null;

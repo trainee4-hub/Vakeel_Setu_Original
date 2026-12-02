@@ -13,6 +13,7 @@ export default function useAsyncOptions(loader, { enabled = true } = {}) {
   useEffect(() => {
     if (!enabled) return undefined;
     let ignore = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState((prev) => ({ ...prev, status: "loading", error: null }));
 
     loader()
