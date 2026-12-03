@@ -1,3 +1,4 @@
+import { legalHubPath } from "../../utils/legalHubPath";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -35,15 +36,15 @@ const TYPE_META = {
 /** Where a result sends the user; null means we cannot route it safely. */
 const resultPath = (item) => {
   if (item?.type === "BEARER_ACT" && item?.bearerAct?.id) {
-    return `/legal-hub/law-library/acts?category=${encodeURIComponent(
+    return legalHubPath(`/legal-hub/law-library/acts?category=${encodeURIComponent(
       item.bearerAct.id,
-    )}`;
+    )}`);
   }
 
   if (item?.type === "ACT" && item?.act?.id) {
-    return `/legal-hub/law-library/acts/${encodeURIComponent(
+    return legalHubPath(`/legal-hub/law-library/acts/${encodeURIComponent(
       item.act.id,
-    )}`;
+    )}`);
   }
 
   if (
@@ -51,9 +52,9 @@ const resultPath = (item) => {
     item?.act?.id &&
     item?.section?.id
   ) {
-    return `/legal-hub/law-library/acts/${encodeURIComponent(
+    return legalHubPath(`/legal-hub/law-library/acts/${encodeURIComponent(
       item.act.id,
-    )}/sections/${encodeURIComponent(item.section.id)}`;
+    )}/sections/${encodeURIComponent(item.section.id)}`);
   }
 
   return null;

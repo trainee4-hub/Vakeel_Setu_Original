@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -114,7 +115,7 @@ const BlogDetails = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/legal-hub/articles")}
+            onClick={() => navigate(legalHubPath("/legal-hub/articles"))}
             className="
               mt-6
               rounded-xl
@@ -174,7 +175,7 @@ const BlogDetails = () => {
           {/* BACK */}
           <button
             type="button"
-            onClick={() => navigate("/legal-hub/articles")}
+            onClick={() => navigate(legalHubPath("/legal-hub/articles"))}
             className="
               inline-flex
               items-center

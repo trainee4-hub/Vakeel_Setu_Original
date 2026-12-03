@@ -9,6 +9,7 @@ import {
 import LibraryResourceCard from "../components/lawLibrary/LibraryResourceCard";
 import { LIBRARY_RESOURCES } from "../components/lawLibrary/libraries";
 import { LawLibraryError } from "../components/lawLibrary/LawLibraryStates";
+import { legalHubPath } from "../utils/legalHubPath";
 
 const LawLibrary = () => {
   const [actCount, setActCount] = useState(null);
@@ -170,7 +171,10 @@ const LawLibrary = () => {
             {LIBRARY_RESOURCES.map((resource) => (
               <LibraryResourceCard
                 key={resource.key}
-                resource={resource}
+                resource={{
+                  ...resource,
+                  path: resource.path ? legalHubPath(resource.path) : resource.path,
+                }}
                 count={
                   resource.enabled
                     ? actCount

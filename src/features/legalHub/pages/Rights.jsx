@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -167,7 +168,7 @@ const Rights = () => {
                     description={right.description}
                     onClick={() =>
                       navigate(
-                        `/legal-hub/rights/${right.id}`,
+                        legalHubPath(`/legal-hub/rights/${right.id}`),
                       )
                     }
                   />

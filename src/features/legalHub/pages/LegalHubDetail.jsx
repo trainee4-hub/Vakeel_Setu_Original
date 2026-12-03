@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -228,7 +229,7 @@ const LegalHubDetail = () => {
         Icon={FiFileText}
         title="Resource Not Found"
         message="The requested legal resource is not available."
-        onBack={() => navigate("/legal-hub")}
+        onBack={() => navigate(legalHubPath("/legal-hub"))}
         backLabel="Back to Legal Hub"
       />
     );
@@ -250,7 +251,7 @@ const LegalHubDetail = () => {
         Icon={config.Icon}
         title={config.notFoundTitle}
         message="It may have been removed, or the link may be incorrect."
-        onBack={() => navigate(config.backTo)}
+        onBack={() => navigate(legalHubPath(config.backTo))}
         backLabel={backLabel}
       />
     );
@@ -262,7 +263,7 @@ const LegalHubDetail = () => {
         Icon={config.Icon}
         title={`Unable to load this ${config.label.toLowerCase()}`}
         message="Please check your connection and try again."
-        onBack={() => navigate(config.backTo)}
+        onBack={() => navigate(legalHubPath(config.backTo))}
         backLabel={backLabel}
         onRetry={() =>
           setReloadToken((value) => value + 1)
@@ -341,7 +342,7 @@ const LegalHubDetail = () => {
 
         <div className="mt-10">
           <Link
-            to={config.backTo}
+            to={legalHubPath(config.backTo)}
             className="inline-flex items-center gap-2 text-sm font-bold text-slate-700 transition hover:text-amber-600"
           >
             <FiArrowLeft

@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -214,7 +215,7 @@ const DetailError = ({ message, onRetry }) => (
     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
       {/* Back */}
       <Link
-        to="/legal-hub/rights"
+        to={legalHubPath("/legal-hub/rights")}
         className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-6 text-sm font-bold text-white transition-colors hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
       >
         <FiArrowLeft

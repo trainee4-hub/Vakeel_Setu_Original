@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, {
   useEffect,
   useMemo,
@@ -307,22 +308,22 @@ const SectionDetails = () => {
   const backParam = secChapNo || secChapName || null;
 
   const backToIndex =
-    `/legal-hub/law-library/acts/${actId}${
+    legalHubPath(`/legal-hub/law-library/acts/${actId}${
       backParam
         ? `?chapter=${encodeURIComponent(
             backParam,
           )}`
         : ""
-    }`;
+    }`);
 
   const previousSectionPath =
     previousSectionId
-      ? `/legal-hub/law-library/acts/${actId}/sections/${previousSectionId}`
+      ? legalHubPath(`/legal-hub/law-library/acts/${actId}/sections/${previousSectionId}`)
       : null;
 
   const nextSectionPath =
     nextSectionId
-      ? `/legal-hub/law-library/acts/${actId}/sections/${nextSectionId}`
+      ? legalHubPath(`/legal-hub/law-library/acts/${actId}/sections/${nextSectionId}`)
       : null;
 
   /* =======================================================
@@ -408,7 +409,7 @@ const SectionDetails = () => {
 
           <div className="mt-6 text-center">
             <Link
-              to={`/legal-hub/law-library/acts/${actId}`}
+              to={legalHubPath(`/legal-hub/law-library/acts/${actId}`)}
               className="inline-flex items-center gap-2 text-sm font-bold text-slate-700 transition hover:text-amber-600"
             >
               <FiArrowLeft

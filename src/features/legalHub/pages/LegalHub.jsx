@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -61,9 +62,9 @@ const readingTime = (value) => {
 };
 
 const articlePath = (blog) =>
-  `/legal-hub/articles/${encodeURIComponent(
+  legalHubPath(`/legal-hub/articles/${encodeURIComponent(
     blog.slug || blog.id,
-  )}`;
+  )}`);
 
 /**
  * Each section loads independently, so one failing API never blanks the
@@ -274,7 +275,7 @@ const LegalHub = () => {
                   right={right}
                   onClick={() =>
                     navigate(
-                      `/legal-hub/rights/${right.id}`,
+                      legalHubPath(`/legal-hub/rights/${right.id}`),
                     )
                   }
                 />
@@ -288,7 +289,7 @@ const LegalHub = () => {
               <ViewAllButton
                 label="View All Rights"
                 onClick={() =>
-                  navigate("/legal-hub/rights")
+                  navigate(legalHubPath("/legal-hub/rights"))
                 }
               />
             )}
@@ -349,7 +350,7 @@ const LegalHub = () => {
                   });
 
                   navigate(
-                    "/legal-hub/articles",
+                    legalHubPath("/legal-hub/articles"),
                   );
                 }}
               />
@@ -389,7 +390,7 @@ const LegalHub = () => {
                   guide={guide}
                   onClick={() =>
                     navigate(
-                      `/legal-hub/guides/${guide.id}`,
+                      legalHubPath(`/legal-hub/guides/${guide.id}`),
                     )
                   }
                 />
@@ -403,7 +404,7 @@ const LegalHub = () => {
               <ViewAllButton
                 label="View All Guides"
                 onClick={() =>
-                  navigate("/legal-hub/guides")
+                  navigate(legalHubPath("/legal-hub/guides"))
                 }
               />
             )}

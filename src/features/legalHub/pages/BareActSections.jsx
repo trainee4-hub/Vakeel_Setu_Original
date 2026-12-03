@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import RichContent from "@shared/components/ui/RichContent";
@@ -169,7 +170,7 @@ const BareActSections = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/legal-hub/law-library")}
+            onClick={() => navigate(legalHubPath("/legal-hub/law-library"))}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-bold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
           >
             <span className="material-symbols-outlined text-lg">arrow_back</span>

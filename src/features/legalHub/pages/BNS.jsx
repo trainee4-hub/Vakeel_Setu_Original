@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -77,7 +78,7 @@ const BNS = () => {
             </div>
 
             <Link
-              to="/legal-hub/ipc"
+              to={legalHubPath("/legal-hub/ipc")}
               className="group inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
             >
               View IPC Reference

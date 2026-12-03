@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -359,7 +360,7 @@ const ActsLibrary = () => {
                         type="button"
                         onClick={() =>
                           navigate(
-  `/legal-hub/law-library/acts/${act.id}`,
+  legalHubPath(`/legal-hub/law-library/acts/${act.id}`),
   {
     state: {
       actName: actTitle(act),

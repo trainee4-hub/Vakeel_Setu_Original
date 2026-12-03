@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -172,7 +173,7 @@ const Updates = () => {
                     date={formatDate(update.createdAt)}
                     onClick={() =>
                       navigate(
-                        `/legal-hub/updates/${update.id}`,
+                        legalHubPath(`/legal-hub/updates/${update.id}`),
                       )
                     }
                   />

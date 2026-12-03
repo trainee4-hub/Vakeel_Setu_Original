@@ -28,6 +28,7 @@ import {
   MyHelpRequestDetailPage,
   AdvocateNewHelpRequestPage,
 } from "../../helpRequests";
+import LegalHubRoutes from "../../legalHub/routes/LegalHubRoutes";
 
 const ADVOCATE_ROLES = [
   "advocate",
@@ -217,6 +218,13 @@ export default function AdvocateRoutes() {
                   embedded
                 />
               }
+            />
+
+            {/* LEGAL HUB */}
+
+            <Route
+              path="legal-hub/*"
+              element={<LegalHubRoutes />}
             />
           </Route>
         </Route>

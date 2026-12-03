@@ -1,13 +1,21 @@
+import { useEffect, useState } from "react";
 import {
+  Bell,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   Crown,
+  FileText,
+  Gavel,
   HelpCircle,
   LayoutDashboard,
+  Library,
   LogOut,
   MessageSquare,
   Scale,
   Settings,
+  Shield,
   UserRound,
   UserRoundPlus,
   Wallet,
@@ -130,11 +138,35 @@ export default function AdvocateSidebar({
       Icon: Settings,
     },
     {
+      label: "Legal Hub",
+      path: "/advocate/legal-hub",
+      Icon: BookOpen,
+      children: [
+        { label: "Rights", path: "/advocate/legal-hub/rights", Icon: Gavel },
+        { label: "Articles", path: "/advocate/legal-hub/articles", Icon: FileText },
+        { label: "Guides", path: "/advocate/legal-hub/guides", Icon: BookOpen },
+        { label: "IPC", path: "/advocate/legal-hub/ipc", Icon: Scale },
+        { label: "BNS", path: "/advocate/legal-hub/bns", Icon: Shield },
+        { label: "Law Library", path: "/advocate/legal-hub/law-library", Icon: Library },
+        { label: "Updates", path: "/advocate/legal-hub/updates", Icon: Bell },
+      ],
+    },
+    {
       label: "My Help Requests",
       path: "/advocate/help-requests",
       Icon: HelpCircle,
     },
   ];
+
+  const [legalHubOpen, setLegalHubOpen] = useState(() =>
+    Boolean(currentPath?.startsWith("/advocate/legal-hub")),
+  );
+
+  useEffect(() => {
+    if (currentPath?.startsWith("/advocate/legal-hub")) {
+      setLegalHubOpen(true);
+    }
+  }, [currentPath]);
 
   /* =======================================================
      ACTIVE ROUTE
@@ -274,6 +306,78 @@ export default function AdvocateSidebar({
 
             const Icon =
               item.Icon;
+
+            if (item.children?.length) {
+              return (
+                <div key={item.path} className="space-y-1">
+                  <button
+                    type="button"
+                    aria-expanded={legalHubOpen}
+                    onClick={() => setLegalHubOpen((prev) => !prev)}
+                    className={`group relative flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
+                      active
+                        ? "bg-white/10 text-white"
+                        : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute -left-3 h-6 w-[3px] rounded-r-full bg-amber-400" />
+                    )}
+
+                    <span className="flex min-w-0 items-center gap-3">
+                      <Icon
+                        size={18}
+                        className={`shrink-0 transition-colors ${
+                          active
+                            ? "text-amber-400"
+                            : "text-slate-500 group-hover:text-slate-300"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+
+                    <ChevronDown
+                      size={16}
+                      className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                        legalHubOpen ? "rotate-180 text-amber-400" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {legalHubOpen && (
+                    <div className="ml-4 space-y-1 border-l border-white/10 pl-3">
+                      {item.children.map((sub) => {
+                        const subActive =
+                          currentPath === sub.path ||
+                          currentPath?.startsWith(`${sub.path}/`);
+                        const SubIcon = sub.Icon;
+
+                        return (
+                          <button
+                            key={sub.path}
+                            type="button"
+                            onClick={() => handleNavigation(sub.path)}
+                            className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-all duration-150 ${
+                              subActive
+                                ? "bg-amber-500/15 font-semibold text-amber-300"
+                                : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                            }`}
+                          >
+                            <SubIcon
+                              size={15}
+                              className={`shrink-0 ${
+                                subActive ? "text-amber-400" : "text-slate-500"
+                              }`}
+                            />
+                            <span className="truncate">{sub.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
 
             return (
               <button

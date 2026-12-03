@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -161,7 +162,7 @@ const Guides = () => {
                     title={guide.title}
                     description={guide.description}
                     onClick={() =>
-                      navigate(`/legal-hub/guides/${guide.id}`)
+                      navigate(legalHubPath(`/legal-hub/guides/${guide.id}`))
                     }
                   />
                 ))}

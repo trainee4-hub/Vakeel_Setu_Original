@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { getSmallImageUrl } from "@shared/utils/imageUtils";
@@ -38,7 +39,7 @@ const ArticleCard = ({
   const handleOpenArticle = () => {
     if (!slug) return;
 
-    navigate(`/legal-hub/articles/${slug}`);
+    navigate(legalHubPath(`/legal-hub/articles/${slug}`));
   };
 
   const handleKeyDown = (event) => {

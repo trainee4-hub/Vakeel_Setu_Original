@@ -1,3 +1,4 @@
+import { legalHubPath } from "../utils/legalHubPath";
 import React, {
   useEffect,
   useMemo,
@@ -644,7 +645,7 @@ const ActDetails = () => {
         "Section",
     );
     navigate(
-      `/legal-hub/law-library/acts/${actId}/sections/${section.id}`,
+      legalHubPath(`/legal-hub/law-library/acts/${actId}/sections/${section.id}`),
     );
   };
   if (loading) {
@@ -683,7 +684,7 @@ const ActDetails = () => {
           />
           <div className="mt-6 text-center">
             <Link
-              to="/legal-hub/law-library/acts"
+              to={legalHubPath("/legal-hub/law-library/acts")}
               className="inline-flex items-center gap-2 text-sm font-bold text-slate-700 transition hover:text-am-600"
             >
               <FiArrowLeft
@@ -1311,7 +1312,7 @@ return (
       <section className="border-b border-slate-100 bg-white px-4 pb-10 pt-6 sm:pt-8">
         <div className="mx-auto max-w-7xl">
           <Link
-            to="/legal-hub/law-library/acts"
+            to={legalHubPath("/legal-hub/law-library/acts")}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-amber-600"
           >
             <FiArrowLeft
