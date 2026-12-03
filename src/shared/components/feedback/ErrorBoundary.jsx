@@ -4,6 +4,18 @@ import Card from "../ui/Card";
 import { Button, Icon } from "../ui/Button";
 import { buttonClass } from "../ui/styles";
 
+const CHUNK_RELOAD_KEY = "vakeelsetu_chunk_reload_at";
+
+function isChunkLoadError(error) {
+  const msg = String(error?.message || error || "");
+  return (
+    msg.includes("Failed to fetch dynamically imported module") ||
+    msg.includes("Importing a module script failed") ||
+    msg.includes("Loading chunk") ||
+    error?.name === "ChunkLoadError"
+  );
+}
+
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -26,6 +38,18 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo?.componentStack);
+
+    if (isChunkLoadError(error)) {
+      try {
+        const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);
+        if (!lastReload || Date.now() - lastReload > 10000) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        window.location.reload();
+      }
+    }
   }
 
   componentDidUpdate(prevProps) {
@@ -61,6 +85,7 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       const fallbackUrl = this.props.fallbackUrl || "/";
       const fallbackLabel = this.props.fallbackLabel || "Go to Homepage";
+      const isStaleChunk = isChunkLoadError(this.state.error);
 
       return (
         <div className="flex min-h-[60vh] items-center justify-center p-6">
@@ -68,12 +93,16 @@ export default class ErrorBoundary extends Component {
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
               <Icon name="error" className="text-[26px]" />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-slate-950">Something went wrong</h2>
+            <h2 className="mt-4 text-base font-semibold text-slate-950">
+              {isStaleChunk ? "New update available" : "Something went wrong"}
+            </h2>
             <p className="mt-1 text-sm text-slate-500">
-              An unexpected error occurred. You can reload the page or return to safety.
+              {isStaleChunk
+                ? "The app was updated. Please reload to load the latest version."
+                : "An unexpected error occurred. You can reload the page or return to safety."}
             </p>
 
-            {this.state.error?.message && (
+            {!isStaleChunk && this.state.error?.message && (
               <div className="mt-3 w-full rounded-xl border border-red-100 bg-red-50/60 p-2.5 text-left text-xs font-mono text-red-700 break-words">
                 {this.state.error.message}
               </div>
